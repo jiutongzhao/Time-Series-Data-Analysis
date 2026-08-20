@@ -22,7 +22,22 @@
       "Read(//home/jtzhao/.claude/uploads/845d8ed0-c8cb-4ec5-aa2a-1e4cc7e7f960/**)",
       "Bash(echo \"=== header lines starting with # \\(field defs\\) ===\")",
       "Bash(git add *)",
-      "Bash(git commit -m ' *)"
+      "Bash(git commit -m ' *)",
+      "Bash(yt-dlp -f bestaudio --extract-audio --audio-format wav -o \"hotel_raw.%\\(ext\\)s\" \"https://www.youtube.com/watch?v=AIRikU5K1cQ\")",
+      "Bash(ffprobe -v error -show_entries stream=codec_type,codec_name,channels,sample_rate,duration -show_entries format=duration \"/home/jtzhao/.claude/uploads/845d8ed0-c8cb-4ec5-aa2a-1e4cc7e7f960/df6f4b5a-1008147212_nb3130280.mp4\")",
+      "Bash(ffmpeg -y -v error -i \"/home/jtzhao/.claude/uploads/845d8ed0-c8cb-4ec5-aa2a-1e4cc7e7f960/df6f4b5a-1008147212_nb3130280.mp4\" speech_src.wav)",
+      "Bash(ffmpeg -y -v error -i speech_moving_stereo.wav -b:a 192k speech_moving_stereo.mp3)",
+      "Bash(grep -q \"video frames done\" ../tasks/b140bc2ej.output)",
+      "Bash(grep -qi \"error\\\\|traceback\" ../tasks/b140bc2ej.output)",
+      "Read(//mnt/d/Onedrive/Documents/GitHub/tasks/**)",
+      "Bash(ls -la binaural_video.mp4)",
+      "Bash(ffmpeg -y -v error -i binaural_video.mp4 -i speech_moving_stereo.wav -c:v copy -c:a aac -b:a 192k -shortest speech_moving_demo.mp4)",
+      "Bash(ffprobe -v error -show_entries stream=codec_type,duration -of csv speech_moving_demo.mp4)",
+      "Bash(ffmpeg -y -v error -ss 5.5 -i speech_moving_demo.mp4 -frames:v 1 frame_check.png)",
+      "Bash(ffprobe *)",
+      "Bash(ffmpeg -y -v error -i \"/home/jtzhao/.claude/uploads/845d8ed0-c8cb-4ec5-aa2a-1e4cc7e7f960/e9850fe6-178616791130216.mp4\" speech_src.wav)",
+      "Bash(grep -qE \"video frames done|Error|Traceback\" ../tasks/bcca4ceaw.output)",
+      "Bash(ffmpeg -y -v error -ss 16.5 -i speech_moving_demo.mp4 -frames:v 1 frame_check.png)"
     ]
   }
 }

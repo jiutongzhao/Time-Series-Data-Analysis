@@ -316,5 +316,14 @@
   },
   "gallery/decimation_alias.qmd": {
     "decimation_alias.html": "020d908e"
+  },
+  "gallery/sound_localization.qmd": {
+    "sound_localization.html": "d7843003"
+  },
+  "gallery/spectrogram_inversion.qmd": {
+    "spectrogram_inversion.html": "3102d747"
+  },
+  "gallery/gps_acquisition.qmd": {
+    "gps_acquisition.html": "c8defb0c"
   }
 }
