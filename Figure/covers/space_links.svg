@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 570">
+<rect fill="#081629" width="760" height="570"/>
+<g transform="translate(0 204)">
+    <defs>
+      <radialGradient id="rx-earth" cx=".4" cy=".01" r=".52"><stop stop-color="#197eaf"/><stop offset=".2" stop-color="#114370"/><stop offset="1" stop-color="#0a172b"/></radialGradient>
+      <radialGradient id="rx-planet" cx=".25" cy=".25" r=".78"><stop stop-color="#ffce93"/><stop offset=".58" stop-color="#e66b43"/><stop offset="1" stop-color="#482335"/></radialGradient>
+      <pattern id="rx-stars" width="173" height="75" patternUnits="userSpaceOnUse"><path stroke="#95afd3" stroke-width="1.5" d="M9 12h1m60 26h1m72-24h1M40 60h1m86-2h1m-23-27h1"/></pattern>
+    </defs>
+    <rect y="-204" width="760" height="570" fill="url(#rx-stars)" opacity=".7"/>
+    <circle class="rx-mars" cx="686" cy="65" r="43" fill="url(#rx-planet)"/>
+    <ellipse cx="105" cy="385" rx="470" ry="284" fill="url(#rx-earth)" stroke="#69c9ff" stroke-width="2"/>
+    <g fill="#d9edff" stroke="#96c3e2" stroke-width="2">
+      <path d="M90 102h32l-17-42z" fill="#4e7797"/>
+      <path d="M71 26Q65 99 143 84Z"/>
+      <path d="M71 26l66 7 6 51M102 57l35-24" fill="none"/><circle cx="137" cy="33" r="5"/>
+    </g>
+    <g transform="translate(578 51) rotate(-19)" stroke="#bbdbfc" stroke-width="1.5">
+      <path fill="#245798" d="M-80-11h60v22h-60zM20-11h60v22H20z"/>
+      <path d="M-60-11v22m20-22v22m80-22v22m20-22v22M-80 0H80" stroke-width="1"/>
+      <rect x="-15" y="-17" width="30" height="34" fill="#efba65"/>
+      <path d="M-20 24Q0-2 20 24ZM0 24v10" fill="#dcecff"/>
+    </g>
+    <path stroke-dasharray="10 6" d="M149 32Q345 -10 544 40" stroke="#fbb970" fill="none"/>
+    <path stroke-dasharray="10 6" d="M554 79Q360 111 149 41" stroke="#6ee9df" stroke-width="2" fill="none"/>
+  </g></svg>
