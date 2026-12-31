@@ -1,6 +1,6 @@
 # Quarto website configuration.  Build with:
 #     quarto preview        # dev server with live reload
-#     quarto render         # static build -> _build/html/
+#     quarto render         # static build -> docs/
 
 project:
   type: website
@@ -16,6 +16,8 @@ project:
     - chap6.qmd
     - chap7.qmd
     - chap8.qmd
+    - chap9.qmd
+    - chap10.qmd
     - chap10_appendix.qmd
     - chap_naming.qmd
     - chap_todo.qmd
@@ -47,12 +49,24 @@ project:
     - gallery/phase_distortion.qmd
     - gallery/decimation_alias.qmd
     - gallery/gps_acquisition.qmd
+    - gallery/space_links.qmd
     - gallery/sound_localization.qmd
     - gallery/spectrogram_inversion.qmd
   resources:
     - .nojekyll
     # Figures and data live at project root; Quarto copies them into docs/
     - Figure/
+    - chap9.ipynb
+    - chap10.ipynb
+    - Data/ecg.dat
+    - Data/UID_0113357_RVC_001.tbl.txt
+    - Data/m82_seconds.txt
+    - Data/mms1_chorus.npz
+    - Data/stingray-license.txt
+    - Data/SOURCES.md
+    - Data/GW150914_H1_4096_32s.txt.gz
+    - Data/GW150914_L1_4096_32s.txt.gz
+    - Data/mei.csv
     - Data/indian_cuckoo_short.wav
     - Data/gearbox_spectraquest.npz
     - Data/kalman_gps_imu.npz
@@ -100,6 +114,10 @@ website:
         file: chap7.qmd
       - text: "8. Multi-Channel Signals"
         file: chap8.qmd
+      - text: "9. Usage Examples"
+        file: chap9.qmd
+      - text: "10. Spectral Transforms"
+        file: chap10.qmd
       - text: "Reference"
       - text: "Appendix"
         file: chap10_appendix.qmd

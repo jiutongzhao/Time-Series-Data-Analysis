@@ -480,6 +480,18 @@ window.Quarto = {
   </div>
 </li>
         <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="../chap9.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Usage Examples</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="../chap10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Spectral Transforms</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
  <span class="menu-text">Reference</span>
   </li>
         <li class="sidebar-item">
@@ -1178,8 +1190,7 @@ document.addEventListener("dblclick", function (e) {
 </script>
 <!-- Click-to-zoom lightbox for all content images.
      Wheel / pinch / double-click to zoom, drag to pan, Esc to close.
-     For figure_*.png a "view code" button lazy-loads js/figure_code_map.js
-     (~200 KB, only on first use) and shows the generating notebook cell. -->
+     On first zoom, load js/figure_code_map.js and offer code for mapped figures. -->
 <script>
 (function () {
   "use strict";
@@ -1205,7 +1216,7 @@ document.addEventListener("dblclick", function (e) {
     var s = document.createElement("script");
     s.src = SITE_ROOT + "js/figure_code_map.js";
     s.onload = s.onerror = function () {
-      mapState = 2;
+      mapState = window.__figureCodeMap ? 2 : 0;
       mapCbs.forEach(function (f) { f(); });
       mapCbs = [];
     };
@@ -1218,6 +1229,7 @@ document.addEventListener("dblclick", function (e) {
 
   /* ---------- overlay ---------- */
   var overlay, stage, pic, caption, codeBtn, copyBtn, codePanel, codeSrc, codeBody;
+  var opener;
   var scale = 1, tx = 0, ty = 0, fitW = 0, fitH = 0;
   var pointers = new Map(), pinchDist = 0;
   // pointer capture retargets the post-drag click to the stage; this flag
@@ -1228,6 +1240,9 @@ document.addEventListener("dblclick", function (e) {
     if (overlay) return;
     overlay = document.createElement("div");
     overlay.className = "lb-overlay hidden";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Figure viewer");
     overlay.innerHTML =
       '<div class="lb-toolbar">' +
       '<span class="lb-caption"></span>' +
@@ -1256,7 +1271,14 @@ document.addEventListener("dblclick", function (e) {
       if (e.target === stage) close();               // click beside the image
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !overlay.classList.contains("hidden")) close();
+      if (overlay.classList.contains("hidden")) return;
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        var buttons = Array.from(overlay.querySelectorAll("button")).filter(b => b.offsetWidth);
+        var next = buttons.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
+        buttons[(next + buttons.length) % buttons.length].focus();
+        e.preventDefault();
+      }
     });
 
     stage.addEventListener("wheel", onWheel, { passive: false });
@@ -1383,38 +1405,38 @@ document.addEventListener("dblclick", function (e) {
       codeBtn.innerHTML = "&lt;/&gt; view code";
       return;
     }
-    var name = basename(pic.src);
-    loadMap(function () {
-      var entry = (window.__figureCodeMap || {})[name];
-      if (entry) {
-        codeSrc.textContent = entry.notebook + " · cell " + entry.cell;
-        codeBody.textContent = entry.code;
-        copyBtn.style.display = "";
-      } else {
-        codeSrc.textContent = "no source recorded";
-        codeBody.textContent = "# No generating code found for this figure.";
-        copyBtn.style.display = "none";
-      }
-      codePanel.classList.remove("hidden");
-      codeBtn.innerHTML = "↩ back to image";
-    });
+    var entry = window.__figureCodeMap[basename(pic.src)];
+    codeSrc.textContent = entry.source || entry.notebook + " · cell " + entry.cell;
+    codeBody.textContent = entry.code;
+    copyBtn.style.display = "";
+    codePanel.classList.remove("hidden");
+    codePanel.scrollTop = 0;
+    codeBtn.innerHTML = "↩ back to image";
   }
 
   /* ---------- open / close ---------- */
   function open(img) {
     build();
+    opener = img;
     codePanel.classList.add("hidden");
     copyBtn.style.display = "none";
     codeBtn.innerHTML = "&lt;/&gt; view code";
     suppressClose = false;
     var name = basename(img.currentSrc || img.src);
-    codeBtn.style.display = /^figure_.+\.(png|jpe?g|gif|svg)$/i.test(name) ? "" : "none";
+    codeBtn.style.display = "none";
+    loadMap(function () {
+      if (opener === img && (window.__figureCodeMap || {})[name]) {
+        codeBtn.style.display = "";
+      }
+    });
     caption.textContent = img.getAttribute("alt") || name;
+    pic.alt = caption.textContent;
     pointers.clear();
     pic.style.transform = "";
     pic.src = img.currentSrc || img.src;
     overlay.classList.remove("hidden");
     document.documentElement.style.overflow = "hidden";
+    overlay.querySelector(".lb-close").focus();
     if (pic.complete && pic.naturalWidth) fit();
     else pic.onload = fit;
   }
@@ -1422,7 +1444,9 @@ document.addEventListener("dblclick", function (e) {
   function close() {
     overlay.classList.add("hidden");
     document.documentElement.style.overflow = "";
-    pic.src = "";
+    pic.removeAttribute("src");
+    opener.focus({preventScroll: true});
+    opener = null;
   }
 
   /* ---------- attach to content images ---------- */
@@ -1431,6 +1455,15 @@ document.addEventListener("dblclick", function (e) {
       if (img.closest("a") || img.closest("nav") || img.closest(".hero")) return;
       if (img.classList.contains("no-zoom")) return;
       img.classList.add("lb-zoomable");
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-label", "Zoom " + (img.alt || basename(img.src)));
+      img.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open(img);
+        }
+      });
       img.addEventListener("click", function (e) {
         e.preventDefault();
         open(img);

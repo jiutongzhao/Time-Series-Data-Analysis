@@ -915,6 +915,59 @@ plt.show()
 
 The numbers above are representative for `scipy.datasets.ascent` and depend on the chosen image, wavelet, and decomposition level — re-run the snippet to populate them for your own data.
 
+## Testing wavelet denoising on a recorded ECG {#ecg-dwt}
+
+Take the first 4096 samples of the [same ECG](Data/ecg.dat) used in [Chapter 2](chap2.qmd#ecg-leakage). Keep the recording as the reference and add a known disturbance with standard deviation 0.10 mV. We can now ask how accurately a wavelet reconstruction recovers those *recorded* samples.
+
+Estimate the noise level from the median absolute deviation of the finest details. Apply the threshold $\hat\sigma\sqrt{2\log N}$ to the two finest levels with soft shrinkage, $d\mapsto\mathrm{sign}(d)\max(|d|-\tau,0)$. Leave the slower levels intact.
+
+<!-- fig-tabset:figure_ecg_dwt.png -->
+::: {.panel-tabset}
+
+### Figure
+
+<img src="Figure/figure_ecg_dwt.png" alt="Noisy and wavelet-denoised ECG overlaid on the original recording" width="100%"/>
+
+### Code
+
+```python
+import numpy as np
+import pywt
+import matplotlib.pyplot as plt
+
+fs = 360
+reference = (np.load('Data/ecg.dat')['ecg'][:4096].astype(float) - 1024) / 200
+noisy = reference + np.random.default_rng(208).normal(0, 0.10, reference.size)
+coeffs = pywt.wavedec(noisy, 'sym5', level=4)
+finest = coeffs[-1]
+sigma = np.median(abs(finest - np.median(finest))) / 0.67449
+threshold = sigma * np.sqrt(2 * np.log(noisy.size))
+# Keep A4, D4 and D3. Shrink only the two finest detail bands.
+kept = coeffs[:-2] + [pywt.threshold(d, threshold, mode='soft') for d in coeffs[-2:]]
+estimate = pywt.waverec(kept, 'sym5')[:len(noisy)]
+def rmse(y):
+    return np.sqrt(np.mean((y - reference)**2))
+
+print(f'RMSE {rmse(noisy):.3f} to {rmse(estimate):.3f} mV, sigma {sigma:.3f} mV')
+t = np.arange(noisy.size) / fs
+fig, axes = plt.subplots(2, 1, figsize=(8, 4.6), layout='constrained', sharex=True)
+for ax, y, label, color in zip(axes, [noisy, estimate], ['Added noise', 'DWT estimate'],
+                                ['#8196ad', '#b64218']):
+    ax.plot(t, y, color=color, lw=1, label=label)
+    ax.plot(t, reference, color='#123e6c', lw=1, label='Recorded')
+    ax.set(ylabel='ECG (mV)', xlim=(0, 2))
+    ax.legend(loc='upper right', frameon=False, fontsize=9, ncol=2)
+axes[1].set_xlabel('Time (s)')
+fig.savefig('Figure/figure_ecg_dwt.png', dpi=180)
+plt.show()
+```
+
+:::
+
+The RMSE drops from **0.099 to 0.058 mV** across the full excerpt. Inspect the narrow peaks in the first two seconds. A stronger threshold may flatten sharp features even if it suppresses background fluctuations. The experiment measures recovery of the recording, including its original interference. It cannot measure error against the unknown analogue waveform.
+
+**Try it.** Shrink only the finest detail band, then shrink three bands. Compare both the full-record RMSE and the largest pointwise error near a peak.
+
 ## Wavelet Families in PyWavelets (Continuous vs. Discrete)
 
 ### Continuous Wavelets (CWT)

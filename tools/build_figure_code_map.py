@@ -7,7 +7,8 @@ figure_*.png file.  Two filename patterns are recognised:
     1) Full literal:                'figure_foo.png'
     2) String concatenation:        'figure_foo' + '.png'
 
-Writes the mapping as a JS payload (figure_code_map.js) to be loaded
+Adds Python examples from figure tabs and gallery pages when a notebook
+cell is unavailable. Writes the mapping as a JS payload (js/figure_code_map.js) to be loaded
 verbatim from the rendered site (and consumed by inject_figure_tabsets.py).
 
 Run from the repo root:
@@ -81,8 +82,8 @@ def collect_cells(repo: Path) -> List[Tuple[str, int, str]]:
 def build_map(cells: List[Tuple[str, int, str]]) -> Dict[str, dict]:
     """Map figure_name -> {notebook, cell, code}.
 
-    First-occurrence wins.  chap*.ipynb is preferred over auxiliary
-    notebooks so the user-facing book gets canonical sources.
+    Prefer active exports over commented examples, then chapter
+    notebooks over auxiliary notebooks.
     """
     # Sort so chap*.ipynb come first, then everything else alphabetically.
     def order_key(c):
@@ -91,16 +92,45 @@ def build_map(cells: List[Tuple[str, int, str]]) -> Dict[str, dict]:
     cells = sorted(cells, key=order_key)
 
     mapping: Dict[str, dict] = {}
+    active = set()
     for nb_name, idx, code in cells:
+        exports = figures_in("\n".join(
+            line for line in code.splitlines() if not line.lstrip().startswith("#")
+        ))
         for fig in figures_in(code):
-            if fig in mapping:
+            if fig in active or (fig in mapping and fig not in exports):
                 continue
+            if fig in exports:
+                active.add(fig)
             mapping[fig] = {
                 "notebook": nb_name,
                 "cell": idx,
                 "code": code.rstrip(),
             }
     return mapping
+
+
+def add_page_examples(repo: Path, mapping: Dict[str, dict]) -> None:
+    """Use explicit figure tabs or the single result of a gallery example."""
+    code_block = re.compile(r"^```python\n(.*?)^```", re.M | re.S)
+    for path in sorted(repo.glob("chap*.qmd")):
+        for tab in path.read_text(encoding="utf-8").split("<!-- fig-tabset:")[1:]:
+            name, _, body = tab.partition(" -->")
+            match = code_block.search(body.split("\n:::\n", 1)[0])
+            if match:
+                mapping.setdefault(name, {"source": path.name, "code": match[1].rstrip()})
+
+    for path in sorted((repo / "gallery").glob("*.qmd")):
+        page = path.read_text(encoding="utf-8")
+        source = path.relative_to(repo).as_posix()
+        blocks = code_block.findall(page)
+        results = re.findall(r"\(\.\./Figure/(figure_[\w.-]+)\)", page)
+        for code in blocks:
+            for name in figures_in(code):
+                if name in results:
+                    mapping.setdefault(name, {"source": source, "code": code.rstrip()})
+        if len(blocks) == 1 and len(results) == 1:
+            mapping.setdefault(results[0], {"source": source, "code": blocks[0].rstrip()})
 
 
 def write_js(mapping: Dict[str, dict], out_path: Path) -> None:
@@ -116,14 +146,16 @@ def main(repo_root: Path) -> None:
     cells = collect_cells(repo_root)
     notebooks = sorted({nb for nb, _, _ in cells})
     mapping = build_map(cells)
-    out = repo_root / "figure_code_map.js"
+    add_page_examples(repo_root, mapping)
+    out = repo_root / "js" / "figure_code_map.js"
     write_js(mapping, out)
     print(f"Scanned {len(cells)} code cells across {len(notebooks)} notebooks: {notebooks}")
     print(f"Mapped {len(mapping)} figure(s)")
     # Show a per-notebook breakdown for diagnostics
     by_nb: Dict[str, int] = {}
     for v in mapping.values():
-        by_nb[v["notebook"]] = by_nb.get(v["notebook"], 0) + 1
+        name = v.get("notebook", "Page examples")
+        by_nb[name] = by_nb.get(name, 0) + 1
     for nb, n in sorted(by_nb.items()):
         print(f"  {nb:50s}  {n:3d} figure(s)")
     print(f"Written: {out.relative_to(repo_root)}")

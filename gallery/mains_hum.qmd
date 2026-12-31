@@ -24,17 +24,34 @@ Two practical points from [Chapter 6](../chap6.qmd) matter here:
 
 ## Code
 
+For a measured 60 Hz line, [compare two windows and a notch on MIT–BIH data](../chap2.qmd#ecg-leakage).
+
+Use a simulated ECG-like pulse train so we know the waveform before adding interference. Compare the root-mean-square error before and after filtering.
+
 ```python
 import numpy as np
 from scipy.signal import iirnotch, filtfilt
 
 fs = 500                                     # ECG sample rate [Hz]
-# noisy = clean ECG + 60/120/180 Hz mains hum
+# Reproducible pulse model with added interference
+t = np.arange(8 * fs) / fs
+phase = t % 0.8
+def pulse(centre, width):
+    return np.exp(-0.5 * ((phase - centre) / width)**2)
+
+reference = (0.12 * pulse(0.14, 0.025) - 0.18 * pulse(0.26, 0.01)
+             + pulse(0.29, 0.012) - 0.25 * pulse(0.32, 0.01)
+             + 0.28 * pulse(0.50, 0.055))
+noisy = reference + sum(0.18 / k * np.sin(2 * np.pi * k * 60 * t)
+                        for k in (1, 2, 3))
 
 clean = noisy.copy()
 for f0 in (60, 120, 180):                    # fundamental + harmonics
     b, a = iirnotch(f0, Q=30, fs=fs)         # narrow band-stop, Q = f0/bandwidth
-    clean = filtfilt(b, a, clean)            # zero-phase: no waveform distortion
+    clean = filtfilt(b, a, clean)
+
+for trace in (noisy, clean):
+    print(f'RMS error = {np.sqrt(np.mean((trace - reference)**2)):.4f}')
 ```
 
 ## Result
@@ -43,9 +60,7 @@ for f0 in (60, 120, 180):                    # fundamental + harmonics
 ![Three panels. (a) An ECG in the time domain: the grey trace carries a thick 60 Hz hum that obscures the P and T waves; the red trace, after notch filtering, shows a clean heartbeat. (b) Power spectra before (grey) and after (red): sharp interference lines at 60, 120 and 180 Hz drop by orders of magnitude while the broadband ECG content below 40 Hz is untouched. (c) The frequency response of a single 60 Hz notch (Q = 30) — a deep, narrow null.](../Figure/figure_mains_hum.png)
 </div>
 
-The time trace (a) tells the story at a glance: the raw signal's heartbeat is smothered under 60 Hz fuzz, and after three cascaded notches the PQRST morphology — the small P wave, the tall R spike, the broad T wave — emerges cleanly. The spectrum (b) shows *why* it works and *why it is safe*: the interference is concentrated in three needle-thin lines exactly at the mains harmonics (dotted blue), and the notch response (c) is zero only in a narrow band around each. Everything the cardiologist cares about lives below ~40 Hz, far from the 60 Hz null, so it passes through unchanged.
-
-The trade-off is the same one that governs all filter design: a **narrower** notch (higher $Q$) removes less of the surrounding signal but rings longer in time and is more sensitive to the interference drifting off exactly 60 Hz; a **wider** notch is more forgiving but eats more of the neighbouring spectrum. When the hum wanders — as real mains does — an adaptive notch that tracks the line frequency does better than a fixed one.
+Look at the three narrow peaks in panel (b). The filter removes much of the energy there. Compare the RMS errors from the code to see how closely the filtered samples match this particular simulated waveform. A notch also attenuates any signal energy inside its stopband.
 
 ---
 

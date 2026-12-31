@@ -135,6 +135,8 @@ This theorem tells the intrinsic relationship between the *PSD* and *ACF*. This 
 
 ## A Family of Spectral Transforms
 
+[Chapter 10](chap10.qmd) follows one circular source through Fourier, Hankel and Abel transforms, then reconstructs images from Radon projections and expands a sky map in spherical harmonics.
+
 The Fourier transform is one member of a family. Every transform in this chapter does the *same* thing — it projects a signal onto a complete set of orthogonal basis functions — but each set is the one **natural to a particular geometry** (precisely: the eigenfunctions of the Laplacian on that domain). Choosing the transform whose symmetry matches the data is what makes a spectrum *sparse* and physically meaningful.
 
 | Transform | Kernel | Natural domain | Appears in |

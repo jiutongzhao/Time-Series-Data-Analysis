@@ -279,7 +279,7 @@ t = np.linspace(0, 1, N, endpoint=False)[:220]
 dt = t[1] - t[0]
 sig = np.cos(omega0 * t)
 
-ax1.plot(np.concat([t - (t[-1] + dt), t, t + (t[-1] + dt)]), np.concat([sig, sig, sig]), 'ko-')
+ax1.plot(np.concatenate([t - (t[-1] + dt), t, t + (t[-1] + dt)]), np.concatenate([sig, sig, sig]), 'ko-')
 
 coefs = np.fft.rfft(sig)
 freq = np.fft.rfftfreq(len(t), t[1] - t[0])
@@ -301,7 +301,7 @@ ax1.plot(t + (t.size * dt), -window, 'C1-', alpha = 0.25)
 ax1.axvspan(t[0], -1, -1.3, 1.3, color = '#888888', alpha = 0.25)
 ax1.axvspan(t[-1], 2, -1.3, 1.3, color = '#888888', alpha = 0.25)
 
-ax1.plot(np.concat([t - (t[-1] + dt), t, t + (t[-1] + dt)]), np.concat([sig, sig, sig]), 'C1o-')
+ax1.plot(np.concatenate([t - (t[-1] + dt), t, t + (t[-1] + dt)]), np.concatenate([sig, sig, sig]), 'C1o-')
 
 coefs = np.fft.rfft(sig / np.sqrt((window ** 2).mean()))
 freq = np.fft.rfftfreq(len(t), t[1] - t[0])
@@ -522,6 +522,66 @@ Every window trades **main-lobe width** (frequency resolution) against **side-lo
 
 Rule of thumb: start with Hann, and only move toward Blackman/Kaiser when a nearby strong component is leaking onto the feature you care about, or toward boxcar/flat-top when resolution or amplitude accuracy is the binding constraint.
 :::
+
+## A 60 Hz line in a recorded ECG {#ecg-leakage}
+
+A mains line can fall between DFT bins even when its frequency is known. Take 2048 samples starting 90 seconds into this [ECG recording](Data/ecg.dat). The sampling rate is 360 Hz. The line falls at bin $60N/f_s=341.33$, so a rectangular window spreads its energy across neighbouring bins.
+
+The file contains five minutes of digital samples from [MIT–BIH record 208](https://physionet.org/content/mitdb/1.0.0/) distributed by [SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.datasets.electrocardiogram.html). The time origin here is the start of that excerpt. Run the examples from the repository root.
+
+First compare rectangular and Hann windows on the same samples. Divide by each window's sum to correct for coherent gain. Next apply the [notch filter](gallery/mains_hum.qmd) to the full record, adapting it to this sampling rate and targeting only 60 Hz. Use the same Hann window before and after filtering.
+
+<!-- fig-tabset:figure_ecg_leakage.png -->
+::: {.panel-tabset}
+
+### Figure
+
+<img src="Figure/figure_ecg_leakage.png" alt="One ECG segment under two windows and after a narrow notch at 60 Hz" width="100%"/>
+
+### Code
+
+```python
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+
+fs, n = 360, 2048
+codes = np.load('Data/ecg.dat')['ecg'].astype(float)
+x = (codes - 1024) / 200  # mV
+b, a = signal.iirnotch(60, Q=30, fs=fs)
+# Filter the long record before selecting a segment to avoid edge transients.
+start = 90 * fs
+segment = slice(start, start + n)
+raw, filtered = x[segment], signal.filtfilt(b, a, x)[segment]
+f = np.fft.rfftfreq(n, 1 / fs)
+near = np.abs(f - 60) <= 3
+bin60 = np.argmin(abs(f - 60))
+
+def amplitude(y, window):
+    # One-sided peak amplitude in microvolts, for interior bins.
+    return 2000 * abs(np.fft.rfft((y - y.mean()) * window)) / window.sum()
+
+rect = amplitude(raw, np.ones(n))
+hann = amplitude(raw, signal.windows.hann(n, sym=False))
+notched = amplitude(filtered, signal.windows.hann(n, sym=False))
+print(f'{f[bin60]:.3f} Hz: {hann[bin60]:.2f} to {notched[bin60]:.2f} µV')
+fig, ax = plt.subplots(figsize=(8, 3.8), layout='constrained')
+for y, name, color in [(rect, 'Rectangular', '#78889b'), (hann, 'Hann', '#155da5'),
+                       (notched, 'Notch + Hann', '#b64218')]:
+    ax.semilogy(f[near], y[near], '.-', label=name, color=color)
+ax.axvline(60, ls=':', color='0.25')
+ax.set(xlabel='Frequency (Hz)', ylabel='Peak amplitude (µV)')
+ax.legend(frameon=False)
+ax.grid(alpha=0.2)
+fig.savefig('Figure/figure_ecg_leakage.png', dpi=180)
+plt.show()
+```
+
+:::
+
+The nearest bin is **59.941 Hz**. Its Hann-window amplitude falls from **17.14 to 0.05 µV** after filtering. Windowing changes the balance between main-lobe width and sidelobes while the notch attenuates the underlying line. The Hann trace need not be lower at every bin. The ECG contributes broadband power too.
+
+**Try it.** Use 2160 samples. A steady 60 Hz tone now fits exactly 360 cycles into the segment. Any remaining spread may include frequency drift, modulation and signal content. Changing the segment also changes which beats enter the calculation.
 
 ## Sampling as a Rectangular Window
 

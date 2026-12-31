@@ -480,6 +480,18 @@ window.Quarto = {
   </div>
 </li>
         <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="../chap9.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Usage Examples</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="../chap10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Spectral Transforms</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
  <span class="menu-text">Reference</span>
   </li>
         <li class="sidebar-item">
@@ -548,16 +560,31 @@ window.Quarto = {
 </section>
 <section id="code" class="level2">
 <h2 class="anchored" data-anchor-id="code">Code</h2>
+<p>For a measured 60 Hz line, <a href="../chap2.html#ecg-leakage">compare two windows and a notch on MIT–BIH data</a>.</p>
+<p>Use a simulated ECG-like pulse train so we know the waveform before adding interference. Compare the root-mean-square error before and after filtering.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.signal <span class="im">import</span> iirnotch, filtfilt</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>fs <span class="op">=</span> <span class="dv">500</span>                                     <span class="co"># ECG sample rate [Hz]</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># noisy = clean ECG + 60/120/180 Hz mains hum</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>clean <span class="op">=</span> noisy.copy()</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> f0 <span class="kw">in</span> (<span class="dv">60</span>, <span class="dv">120</span>, <span class="dv">180</span>):                    <span class="co"># fundamental + harmonics</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    b, a <span class="op">=</span> iirnotch(f0, Q<span class="op">=</span><span class="dv">30</span>, fs<span class="op">=</span>fs)         <span class="co"># narrow band-stop, Q = f0/bandwidth</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    clean <span class="op">=</span> filtfilt(b, a, clean)            <span class="co"># zero-phase: no waveform distortion</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Reproducible pulse model with added interference</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> np.arange(<span class="dv">8</span> <span class="op">*</span> fs) <span class="op">/</span> fs</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>phase <span class="op">=</span> t <span class="op">%</span> <span class="fl">0.8</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pulse(centre, width):</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.exp(<span class="op">-</span><span class="fl">0.5</span> <span class="op">*</span> ((phase <span class="op">-</span> centre) <span class="op">/</span> width)<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>reference <span class="op">=</span> (<span class="fl">0.12</span> <span class="op">*</span> pulse(<span class="fl">0.14</span>, <span class="fl">0.025</span>) <span class="op">-</span> <span class="fl">0.18</span> <span class="op">*</span> pulse(<span class="fl">0.26</span>, <span class="fl">0.01</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>             <span class="op">+</span> pulse(<span class="fl">0.29</span>, <span class="fl">0.012</span>) <span class="op">-</span> <span class="fl">0.25</span> <span class="op">*</span> pulse(<span class="fl">0.32</span>, <span class="fl">0.01</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>             <span class="op">+</span> <span class="fl">0.28</span> <span class="op">*</span> pulse(<span class="fl">0.50</span>, <span class="fl">0.055</span>))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>noisy <span class="op">=</span> reference <span class="op">+</span> <span class="bu">sum</span>(<span class="fl">0.18</span> <span class="op">/</span> k <span class="op">*</span> np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> k <span class="op">*</span> <span class="dv">60</span> <span class="op">*</span> t)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>                        <span class="cf">for</span> k <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>))</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>clean <span class="op">=</span> noisy.copy()</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> f0 <span class="kw">in</span> (<span class="dv">60</span>, <span class="dv">120</span>, <span class="dv">180</span>):                    <span class="co"># fundamental + harmonics</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    b, a <span class="op">=</span> iirnotch(f0, Q<span class="op">=</span><span class="dv">30</span>, fs<span class="op">=</span>fs)         <span class="co"># narrow band-stop, Q = f0/bandwidth</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    clean <span class="op">=</span> filtfilt(b, a, clean)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> trace <span class="kw">in</span> (noisy, clean):</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f'RMS error = </span><span class="sc">{</span>np<span class="sc">.</span>sqrt(np.mean((trace <span class="op">-</span> reference)<span class="op">**</span><span class="dv">2</span>))<span class="sc">:.4f}</span><span class="ss">'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="result" class="level2">
 <h2 class="anchored" data-anchor-id="result">Result</h2>
@@ -569,8 +596,7 @@ window.Quarto = {
 </figure>
 </div>
 </div>
-<p>The time trace (a) tells the story at a glance: the raw signal’s heartbeat is smothered under 60 Hz fuzz, and after three cascaded notches the PQRST morphology — the small P wave, the tall R spike, the broad T wave — emerges cleanly. The spectrum (b) shows <em>why</em> it works and <em>why it is safe</em>: the interference is concentrated in three needle-thin lines exactly at the mains harmonics (dotted blue), and the notch response (c) is zero only in a narrow band around each. Everything the cardiologist cares about lives below ~40 Hz, far from the 60 Hz null, so it passes through unchanged.</p>
-<p>The trade-off is the same one that governs all filter design: a <strong>narrower</strong> notch (higher <span class="math inline">Q</span>) removes less of the surrounding signal but rings longer in time and is more sensitive to the interference drifting off exactly 60 Hz; a <strong>wider</strong> notch is more forgiving but eats more of the neighbouring spectrum. When the hum wanders — as real mains does — an adaptive notch that tracks the line frequency does better than a fixed one.</p>
+<p>Look at the three narrow peaks in panel (b). The filter removes much of the energy there. Compare the RMS errors from the code to see how closely the filtered samples match this particular simulated waveform. A notch also attenuates any signal energy inside its stopband.</p>
 <hr>
 <p><em>See <a href="../chap6.html">Chapter 6</a> for IIR filter representations, zero-phase <code>filtfilt</code> filtering, and choosing a filter’s bandwidth and order.</em></p>
 
@@ -1167,8 +1193,7 @@ document.addEventListener("dblclick", function (e) {
 </script>
 <!-- Click-to-zoom lightbox for all content images.
      Wheel / pinch / double-click to zoom, drag to pan, Esc to close.
-     For figure_*.png a "view code" button lazy-loads js/figure_code_map.js
-     (~200 KB, only on first use) and shows the generating notebook cell. -->
+     On first zoom, load js/figure_code_map.js and offer code for mapped figures. -->
 <script>
 (function () {
   "use strict";
@@ -1194,7 +1219,7 @@ document.addEventListener("dblclick", function (e) {
     var s = document.createElement("script");
     s.src = SITE_ROOT + "js/figure_code_map.js";
     s.onload = s.onerror = function () {
-      mapState = 2;
+      mapState = window.__figureCodeMap ? 2 : 0;
       mapCbs.forEach(function (f) { f(); });
       mapCbs = [];
     };
@@ -1207,6 +1232,7 @@ document.addEventListener("dblclick", function (e) {
 
   /* ---------- overlay ---------- */
   var overlay, stage, pic, caption, codeBtn, copyBtn, codePanel, codeSrc, codeBody;
+  var opener;
   var scale = 1, tx = 0, ty = 0, fitW = 0, fitH = 0;
   var pointers = new Map(), pinchDist = 0;
   // pointer capture retargets the post-drag click to the stage; this flag
@@ -1217,6 +1243,9 @@ document.addEventListener("dblclick", function (e) {
     if (overlay) return;
     overlay = document.createElement("div");
     overlay.className = "lb-overlay hidden";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Figure viewer");
     overlay.innerHTML =
       '<div class="lb-toolbar">' +
       '<span class="lb-caption"></span>' +
@@ -1245,7 +1274,14 @@ document.addEventListener("dblclick", function (e) {
       if (e.target === stage) close();               // click beside the image
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !overlay.classList.contains("hidden")) close();
+      if (overlay.classList.contains("hidden")) return;
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        var buttons = Array.from(overlay.querySelectorAll("button")).filter(b => b.offsetWidth);
+        var next = buttons.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
+        buttons[(next + buttons.length) % buttons.length].focus();
+        e.preventDefault();
+      }
     });
 
     stage.addEventListener("wheel", onWheel, { passive: false });
@@ -1372,38 +1408,38 @@ document.addEventListener("dblclick", function (e) {
       codeBtn.innerHTML = "&lt;/&gt; view code";
       return;
     }
-    var name = basename(pic.src);
-    loadMap(function () {
-      var entry = (window.__figureCodeMap || {})[name];
-      if (entry) {
-        codeSrc.textContent = entry.notebook + " · cell " + entry.cell;
-        codeBody.textContent = entry.code;
-        copyBtn.style.display = "";
-      } else {
-        codeSrc.textContent = "no source recorded";
-        codeBody.textContent = "# No generating code found for this figure.";
-        copyBtn.style.display = "none";
-      }
-      codePanel.classList.remove("hidden");
-      codeBtn.innerHTML = "↩ back to image";
-    });
+    var entry = window.__figureCodeMap[basename(pic.src)];
+    codeSrc.textContent = entry.source || entry.notebook + " · cell " + entry.cell;
+    codeBody.textContent = entry.code;
+    copyBtn.style.display = "";
+    codePanel.classList.remove("hidden");
+    codePanel.scrollTop = 0;
+    codeBtn.innerHTML = "↩ back to image";
   }
 
   /* ---------- open / close ---------- */
   function open(img) {
     build();
+    opener = img;
     codePanel.classList.add("hidden");
     copyBtn.style.display = "none";
     codeBtn.innerHTML = "&lt;/&gt; view code";
     suppressClose = false;
     var name = basename(img.currentSrc || img.src);
-    codeBtn.style.display = /^figure_.+\.(png|jpe?g|gif|svg)$/i.test(name) ? "" : "none";
+    codeBtn.style.display = "none";
+    loadMap(function () {
+      if (opener === img && (window.__figureCodeMap || {})[name]) {
+        codeBtn.style.display = "";
+      }
+    });
     caption.textContent = img.getAttribute("alt") || name;
+    pic.alt = caption.textContent;
     pointers.clear();
     pic.style.transform = "";
     pic.src = img.currentSrc || img.src;
     overlay.classList.remove("hidden");
     document.documentElement.style.overflow = "hidden";
+    overlay.querySelector(".lb-close").focus();
     if (pic.complete && pic.naturalWidth) fit();
     else pic.onload = fit;
   }
@@ -1411,7 +1447,9 @@ document.addEventListener("dblclick", function (e) {
   function close() {
     overlay.classList.add("hidden");
     document.documentElement.style.overflow = "";
-    pic.src = "";
+    pic.removeAttribute("src");
+    opener.focus({preventScroll: true});
+    opener = null;
   }
 
   /* ---------- attach to content images ---------- */
@@ -1420,6 +1458,15 @@ document.addEventListener("dblclick", function (e) {
       if (img.closest("a") || img.closest("nav") || img.closest(".hero")) return;
       if (img.classList.contains("no-zoom")) return;
       img.classList.add("lb-zoomable");
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-label", "Zoom " + (img.alt || basename(img.src)));
+      img.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open(img);
+        }
+      });
       img.addEventListener("click", function (e) {
         e.preventDefault();
         open(img);

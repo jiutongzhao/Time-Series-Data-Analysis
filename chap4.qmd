@@ -120,69 +120,62 @@ One direct application of this principle is the choice of the window length in t
 
 ## Gibbs Phenomenon
 
-Although the Fourier transform can perfectly reconstruct **discrete** signal points, it struggles to represent analytic functions with sharp discontinuities. Such a sharp jump is so temporal local thus spread the whole frequency range, up to the infinity. This is because a finite number of sinusoids cannot fully capture the infinite-frequency behavior near a jump, leading to **the Gibbs phenomenon**—persistent overshoot and ringing near discontinuities. 
+What changes when we keep more harmonics of a square wave? Take a signal with a period of one second that jumps from $-1$ to $+1$ at $t=0$. Its first $M$ nonzero Fourier terms give
+
+$$
+s_M(t)=\frac{4}{\pi}\sum_{k=0}^{M-1}\frac{\sin(2\pi(2k+1)t)}{2k+1}.
+$$
+
+Compare four terms with 32. Follow the first peak to the right of zero as the transition gets steeper.
 
 <!-- fig-tabset:figure_gibbs.png -->
 ::: {.panel-tabset}
 
 ### Figure
 
-<img src="Figure/figure_gibbs.png" width="100%"/>
+<img src="Figure/figure_gibbs.png" alt="Four and 32 odd harmonics of a square wave, with a detail of the overshoot" width="100%"/>
 
 ### Code
 
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
-import scipy.signal
-import scienceplots
-plt.style.use(['science', 'nature', 'notebook', 'grid', 'high-vis'])
 
-%matplotlib ipympl
-plt.close()
-plt.gcf()
-plt.gca()
+def partial_sum(t, m):
+    odd = np.arange(1, 2 * m, 2)
+    return (4 / np.pi) * np.sum(np.sin(2 * np.pi * t[..., None] * odd) / odd, axis=-1)
 
-ax1 = plt.subplot(1, 1, 1)
-
-t = np.linspace(0, 1, 2 ** 13, endpoint=False)
-dt = t[1] - t[0]
-fs = 1 / dt
-
-omega0 = 2 * np.pi * 4.0
-omega1 = 2 * np.pi * 11.0
-omega2 = 2 * np.pi * 25.0
-
-sig0 = np.sin(omega0 * t)
-sig1 = 0.5 * np.sin(omega1 * t)
-sig2 = 0.5 * np.sin(omega2 * t)
-
-sig = sig0 + sig1 + sig2 + np.random.normal(0, 0.01, t.shape)
-
-
-ax1.plot(t, sig, 'k.-')
-ax1.plot(t, sig0 - 0, 'C1-', label='4 Hz Component')
-ax1.plot(t, sig1 - 0, 'C0-', label='11 Hz Component')
-ax1.plot(t, sig2 - 0, 'C2-', label='25 Hz Component')
-
-ax1.set_xlabel('Time [s]')
-ax1.set_ylabel('Intensity [Arb]')
-ax1.autoscale(axis = 'x', tight=True)
-ax1.set_ylim(-6.2, 1.2)
-plt.tight_layout()
-# plt.savefig(save_path + 'figure_gibbs' + '.png',bbox_inches='tight',dpi=300)
-
+fig, axes = plt.subplots(1, 2, figsize=(9, 3.6), layout='constrained')
+for ax, span in zip(axes, [0.48, 0.045]):
+    t = np.linspace(-span, span, 2401)
+    ax.step(t, np.where(t < 0, -1, 1), where='post', color='0.25', ls='--', label='Square wave')
+    for m, color in [(4, '#b64218'), (32, '#1f5fa6')]:
+        ax.plot(t, partial_sum(t, m), color=color, label=f'{m} terms')
+    ax.set(xlabel='Time (s)', ylim=(-1.4, 1.4))
+    ax.grid(alpha=0.2)
+    ax.spines[['top', 'right']].set_visible(False)
+axes[0].set(ylabel='Amplitude', title='One period around the jump')
+axes[0].legend(loc='center left', frameon=False)
+axes[1].set_title('Close-up of the rising edge')
+peak_t = np.array(1 / (4 * m))
+peak = partial_sum(peak_t, m)
+axes[1].scatter(peak_t, peak, color='#1f5fa6', zorder=3)
+print(f'{m} terms: {(peak - 1) / 2:.2%} of the jump')
+fig.savefig('Figure/figure_gibbs.png', dpi=180)
 plt.show()
 ```
 
 :::
 
-The variation of the signal concentrates sharply localized, which means the bandwidth should be infinitely wide. Such a transient signal has a Fourier coefficient propotional to ${(2k+1)}^{-1}$ and $\delta f$ can not converged.
+The first peak occurs at $t=1/(4M)$ seconds. With 32 terms it reaches about 1.179. The excess is 0.179 on a jump of size 2, or **8.95% of the jump**. Adding terms moves that peak closer to the edge. Its relative height approaches the Gibbs constant
 
-Despite increasing the number of harmonics, the overshoot becomes narrower but remains at a constant: ~8.95%, which is the average of the $\mathrm{sinc}$ function between $0$ and $\pi$: 
 $$
-\frac{1}{\pi}\int_0^\pi \frac{\mathrm{sin} u}{u} \mathrm{d}u \approx 0.08949\ldots
+\lim_{M\to\infty}\frac{s_M(1/(4M))-1}{2}
+=\frac{1}{\pi}\int_0^\pi\frac{\sin u}{u}\,\mathrm{d}u-\frac12
+\approx 0.08949.
 $$
+
+At the jump itself every sine term is zero, so the series gives the midpoint. An inverse DFT with all bins retained can still reproduce every input sample. Here we are asking how a *truncated* series behaves near a discontinuity.
 
 ### Application: Gibbs Ringing in MRI
 

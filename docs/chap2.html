@@ -480,6 +480,18 @@ window.Quarto = {
   </div>
 </li>
         <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./chap9.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Usage Examples</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./chap10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Spectral Transforms</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
  <span class="menu-text">Reference</span>
   </li>
         <li class="sidebar-item">
@@ -521,6 +533,7 @@ window.Quarto = {
   <li><a href="#windowing-effect" id="toc-windowing-effect" class="nav-link" data-scroll-target="#windowing-effect">Windowing Effect</a></li>
   <li><a href="#convolution-theorem" id="toc-convolution-theorem" class="nav-link" data-scroll-target="#convolution-theorem">Convolution Theorem</a></li>
   <li><a href="#other-window-functions" id="toc-other-window-functions" class="nav-link" data-scroll-target="#other-window-functions">Other Window Functions</a></li>
+  <li><a href="#ecg-leakage" id="toc-ecg-leakage" class="nav-link" data-scroll-target="#ecg-leakage">A 60 Hz line in a recorded ECG</a></li>
   <li><a href="#sampling-as-a-rectangular-window" id="toc-sampling-as-a-rectangular-window" class="nav-link" data-scroll-target="#sampling-as-a-rectangular-window">Sampling as a Rectangular Window</a></li>
   <li><a href="#application-borwein-integral" id="toc-application-borwein-integral" class="nav-link" data-scroll-target="#application-borwein-integral">Application: Borwein integral</a></li>
   <li><a href="#fence-effect-and-padding" id="toc-fence-effect-and-padding" class="nav-link" data-scroll-target="#fence-effect-and-padding">Fence Effect and Padding</a></li>
@@ -774,7 +787,7 @@ X[k] &amp; = \lim_{M\rightarrow+\infty} \frac{1}{2M} \sum_{n=-(M-1)\times N}^{M 
 <span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>dt <span class="op">=</span> t[<span class="dv">1</span>] <span class="op">-</span> t[<span class="dv">0</span>]</span>
 <span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>sig <span class="op">=</span> np.cos(omega0 <span class="op">*</span> t)</span>
 <span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>ax1.plot(np.concat([t <span class="op">-</span> (t[<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> dt), t, t <span class="op">+</span> (t[<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> dt)]), np.concat([sig, sig, sig]), <span class="st">'ko-'</span>)</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>ax1.plot(np.concatenate([t <span class="op">-</span> (t[<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> dt), t, t <span class="op">+</span> (t[<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> dt)]), np.concatenate([sig, sig, sig]), <span class="st">'ko-'</span>)</span>
 <span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>coefs <span class="op">=</span> np.fft.rfft(sig)</span>
 <span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>freq <span class="op">=</span> np.fft.rfftfreq(<span class="bu">len</span>(t), t[<span class="dv">1</span>] <span class="op">-</span> t[<span class="dv">0</span>])</span>
@@ -796,7 +809,7 @@ X[k] &amp; = \lim_{M\rightarrow+\infty} \frac{1}{2M} \sum_{n=-(M-1)\times N}^{M 
 <span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>ax1.axvspan(t[<span class="dv">0</span>], <span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="fl">1.3</span>, <span class="fl">1.3</span>, color <span class="op">=</span> <span class="st">'#888888'</span>, alpha <span class="op">=</span> <span class="fl">0.25</span>)</span>
 <span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>ax1.axvspan(t[<span class="op">-</span><span class="dv">1</span>], <span class="dv">2</span>, <span class="op">-</span><span class="fl">1.3</span>, <span class="fl">1.3</span>, color <span class="op">=</span> <span class="st">'#888888'</span>, alpha <span class="op">=</span> <span class="fl">0.25</span>)</span>
 <span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>ax1.plot(np.concat([t <span class="op">-</span> (t[<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> dt), t, t <span class="op">+</span> (t[<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> dt)]), np.concat([sig, sig, sig]), <span class="st">'C1o-'</span>)</span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>ax1.plot(np.concatenate([t <span class="op">-</span> (t[<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> dt), t, t <span class="op">+</span> (t[<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> dt)]), np.concatenate([sig, sig, sig]), <span class="st">'C1o-'</span>)</span>
 <span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a>coefs <span class="op">=</span> np.fft.rfft(sig <span class="op">/</span> np.sqrt((window <span class="op">**</span> <span class="dv">2</span>).mean()))</span>
 <span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a>freq <span class="op">=</span> np.fft.rfftfreq(<span class="bu">len</span>(t), t[<span class="dv">1</span>] <span class="op">-</span> t[<span class="dv">0</span>])</span>
@@ -1054,6 +1067,59 @@ w[n]&amp;=\frac{1}{2}\left[1-\mathrm{cos} \left(\frac{2\pi n}{N}\right)\right]
 </div>
 </div>
 </section>
+<section id="ecg-leakage" class="level2">
+<h2 class="anchored" data-anchor-id="ecg-leakage">A 60 Hz line in a recorded ECG</h2>
+<p>A mains line can fall between DFT bins even when its frequency is known. Take 2048 samples starting 90 seconds into this <a href="Data/ecg.dat">ECG recording</a>. The sampling rate is 360 Hz. The line falls at bin <span class="math inline">60N/f_s=341.33</span>, so a rectangular window spreads its energy across neighbouring bins.</p>
+<p>The file contains five minutes of digital samples from <a href="https://physionet.org/content/mitdb/1.0.0/">MIT–BIH record 208</a> distributed by <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.datasets.electrocardiogram.html">SciPy</a>. The time origin here is the start of that excerpt. Run the examples from the repository root.</p>
+<p>First compare rectangular and Hann windows on the same samples. Divide by each window’s sum to correct for coherent gain. Next apply the <a href="./gallery/mains_hum.html">notch filter</a> to the full record, adapting it to this sampling rate and targeting only 60 Hz. Use the same Hann window before and after filtering.</p>
+<!-- fig-tabset:figure_ecg_leakage.png -->
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">Code</a></li></ul>
+<div class="tab-content">
+<div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
+<p><img src="Figure/figure_ecg_leakage.png" alt="One ECG segment under two windows and after a narrow notch at 60 Hz" width="100%"></p>
+</div>
+<div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> signal</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>fs, n <span class="op">=</span> <span class="dv">360</span>, <span class="dv">2048</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>codes <span class="op">=</span> np.load(<span class="st">'Data/ecg.dat'</span>)[<span class="st">'ecg'</span>].astype(<span class="bu">float</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> (codes <span class="op">-</span> <span class="dv">1024</span>) <span class="op">/</span> <span class="dv">200</span>  <span class="co"># mV</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>b, a <span class="op">=</span> signal.iirnotch(<span class="dv">60</span>, Q<span class="op">=</span><span class="dv">30</span>, fs<span class="op">=</span>fs)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Filter the long record before selecting a segment to avoid edge transients.</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>start <span class="op">=</span> <span class="dv">90</span> <span class="op">*</span> fs</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>segment <span class="op">=</span> <span class="bu">slice</span>(start, start <span class="op">+</span> n)</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>raw, filtered <span class="op">=</span> x[segment], signal.filtfilt(b, a, x)[segment]</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>f <span class="op">=</span> np.fft.rfftfreq(n, <span class="dv">1</span> <span class="op">/</span> fs)</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>near <span class="op">=</span> np.<span class="bu">abs</span>(f <span class="op">-</span> <span class="dv">60</span>) <span class="op">&lt;=</span> <span class="dv">3</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>bin60 <span class="op">=</span> np.argmin(<span class="bu">abs</span>(f <span class="op">-</span> <span class="dv">60</span>))</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> amplitude(y, window):</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># One-sided peak amplitude in microvolts, for interior bins.</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">2000</span> <span class="op">*</span> <span class="bu">abs</span>(np.fft.rfft((y <span class="op">-</span> y.mean()) <span class="op">*</span> window)) <span class="op">/</span> window.<span class="bu">sum</span>()</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>rect <span class="op">=</span> amplitude(raw, np.ones(n))</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>hann <span class="op">=</span> amplitude(raw, signal.windows.hann(n, sym<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>notched <span class="op">=</span> amplitude(filtered, signal.windows.hann(n, sym<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'</span><span class="sc">{</span>f[bin60]<span class="sc">:.3f}</span><span class="ss"> Hz: </span><span class="sc">{</span>hann[bin60]<span class="sc">:.2f}</span><span class="ss"> to </span><span class="sc">{</span>notched[bin60]<span class="sc">:.2f}</span><span class="ss"> µV'</span>)</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">3.8</span>), layout<span class="op">=</span><span class="st">'constrained'</span>)</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> y, name, color <span class="kw">in</span> [(rect, <span class="st">'Rectangular'</span>, <span class="st">'#78889b'</span>), (hann, <span class="st">'Hann'</span>, <span class="st">'#155da5'</span>),</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>                       (notched, <span class="st">'Notch + Hann'</span>, <span class="st">'#b64218'</span>)]:</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>    ax.semilogy(f[near], y[near], <span class="st">'.-'</span>, label<span class="op">=</span>name, color<span class="op">=</span>color)</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">60</span>, ls<span class="op">=</span><span class="st">':'</span>, color<span class="op">=</span><span class="st">'0.25'</span>)</span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'Frequency (Hz)'</span>, ylabel<span class="op">=</span><span class="st">'Peak amplitude (µV)'</span>)</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>ax.grid(alpha<span class="op">=</span><span class="fl">0.2</span>)</span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>fig.savefig(<span class="st">'Figure/figure_ecg_leakage.png'</span>, dpi<span class="op">=</span><span class="dv">180</span>)</span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>The nearest bin is <strong>59.941 Hz</strong>. Its Hann-window amplitude falls from <strong>17.14 to 0.05 µV</strong> after filtering. Windowing changes the balance between main-lobe width and sidelobes while the notch attenuates the underlying line. The Hann trace need not be lower at every bin. The ECG contributes broadband power too.</p>
+<p><strong>Try it.</strong> Use 2160 samples. A steady 60 Hz tone now fits exactly 360 cycles into the segment. Any remaining spread may include frequency drift, modulation and signal content. Changing the segment also changes which beats enter the calculation.</p>
+</section>
 <section id="sampling-as-a-rectangular-window" class="level2">
 <h2 class="anchored" data-anchor-id="sampling-as-a-rectangular-window">Sampling as a Rectangular Window</h2>
 <p>It is interesting to note that, when you finitely sample a continuous signal, you are actually multiplying the continuous signal by a rectangular window (i.e., the sampling function). This rectangular window will also introduce spectral leakage. Therefore, even if you do not apply any window function, the rectangular window is still applied implicitly.</p>
@@ -1097,140 +1163,140 @@ w[n]&amp;=\frac{1}{2}\left[1-\mathrm{cos} \left(\frac{2\pi n}{N}\right)\right]
 <p>Therefore, a common strategy to mitigate the fence effect is to increase the total number of samples, thereby moving the frequency bins closer to the signal frequency. This can be achieved by extending the signal duration by adding zeros, so called <strong><em><u>zero-padding</u></em></strong>. Zero-padding does not improve true frequency resolution, but it interpolates between bins, producing smoother spectra and clearer peak locations. It is especially helpful for peak detection, cross-spectral analysis, and visualization, where finer granularity aids interpretation without adding new information.</p>
 <!-- fig-tabset:figure_dft_fence_effect_zero_padding.png -->
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">Code</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-6-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-1" role="tab" aria-controls="tabset-6-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-2" role="tab" aria-controls="tabset-6-2" aria-selected="false" href="">Code</a></li></ul>
 <div class="tab-content">
-<div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
+<div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
 <p><img src="Figure/figure_dft_fence_effect_zero_padding.png" width="100%"></p>
 </div>
-<div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> scienceplots</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>plt.style.use([<span class="st">'science'</span>, <span class="st">'nature'</span>, <span class="st">'notebook'</span>, <span class="st">'grid'</span>, <span class="st">'high-vis'</span>])</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>matplotlib ipympl</span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>plt.close()</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))</span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>ax1 <span class="op">=</span> plt.subplot(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>)</span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>omega0 <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> <span class="fl">5.</span></span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">200</span>, endpoint<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>sig <span class="op">=</span> np.sin(omega0 <span class="op">*</span> t)</span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>coefs <span class="op">=</span> np.fft.fft(sig)</span>
-<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>freq <span class="op">=</span> np.fft.fftfreq(<span class="bu">len</span>(t), t[<span class="dv">1</span>] <span class="op">-</span> t[<span class="dv">0</span>])</span>
-<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>pos_mask <span class="op">=</span> freq <span class="op">&gt;=</span> <span class="dv">0</span></span>
-<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>ax1.stem(freq[pos_mask], np.<span class="bu">abs</span>(coefs)[pos_mask], linefmt <span class="op">=</span> <span class="st">'k'</span>, markerfmt <span class="op">=</span> <span class="st">'ks'</span>, basefmt <span class="op">=</span> <span class="st">'k-'</span>, label <span class="op">=</span> <span class="st">'Original</span><span class="ch">\n</span><span class="st">[$f_s=200</span><span class="er">\</span><span class="st"> Hz$, N = 200]'</span>)</span>
-<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>coefs <span class="op">=</span> np.fft.fft(sig, n <span class="op">=</span> <span class="dv">229</span>)</span>
-<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>freq <span class="op">=</span> np.fft.fftfreq(<span class="bu">len</span>(coefs), t[<span class="dv">1</span>] <span class="op">-</span> t[<span class="dv">0</span>])</span>
-<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>pos_mask <span class="op">=</span> freq <span class="op">&gt;=</span> <span class="dv">0</span></span>
-<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>ax1.stem(freq[pos_mask], <span class="op">-</span>np.<span class="bu">abs</span>(coefs)[pos_mask], linefmt <span class="op">=</span> <span class="st">'C0'</span>, markerfmt <span class="op">=</span> <span class="st">'C0o'</span>, basefmt <span class="op">=</span> <span class="st">'C0-'</span>, label <span class="op">=</span> <span class="st">'Zero-Padded</span><span class="ch">\n</span><span class="st">[$f_s=200</span><span class="er">\</span><span class="st"> Hz$, N = 229]'</span>)</span>
-<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> [ax1,]:</span>
-<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">'Frequency [Hz]'</span>)</span>
-<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">'Magnitude [Arb]'</span>)</span>
-<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a>    ax.set_xlim(<span class="op">-</span><span class="fl">0.5</span>, <span class="dv">20</span>)</span>
-<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a>    ax.set_ylim(<span class="op">-</span><span class="dv">110</span>, <span class="dv">110</span>)</span>
-<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a>    ax.grid(<span class="st">'on'</span>, linestyle <span class="op">=</span> <span class="st">'--'</span>)</span>
-<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a>    _freq <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">20</span>, <span class="dv">2000</span>)</span>
-<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a>    ax.plot(_freq, <span class="dv">100</span> <span class="op">*</span> np.<span class="bu">abs</span>(np.sinc(np.<span class="bu">abs</span>(_freq <span class="op">-</span> <span class="fl">5.25</span>))), <span class="st">'C1-'</span>, alpha <span class="op">=</span> <span class="fl">1.</span>, zorder <span class="op">=</span> <span class="op">-</span><span class="dv">1</span>, label <span class="op">=</span> <span class="st">'Sinc Function'</span>)</span>
-<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a>    ax.plot(_freq, <span class="op">-</span><span class="dv">100</span> <span class="op">*</span> np.<span class="bu">abs</span>(np.sinc(np.<span class="bu">abs</span>(_freq <span class="op">-</span> <span class="fl">5.25</span>))), <span class="st">'C1-'</span>, alpha <span class="op">=</span> <span class="fl">1.</span>, zorder <span class="op">=</span> <span class="op">-</span><span class="dv">1</span>)</span>
-<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a><span class="co"># ax1.legend(frameon = False)</span></span>
-<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a>ax1.legend(loc <span class="op">=</span> <span class="st">'upper right'</span>, ncol <span class="op">=</span> <span class="dv">1</span>, labelcolor<span class="op">=</span>[<span class="st">'C1'</span>, <span class="st">'k'</span>, <span class="st">'C0'</span>], frameon <span class="op">=</span> <span class="va">False</span>)</span>
-<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a><span class="co"># ax1.set_title(r'${\hat{x}(f)}$: ${N=200}$')</span></span>
-<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a><span class="co"># ax2.set_title(r'${\hat{x}(f)}$ Zero-Padded: ${N=229}$')</span></span>
-<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-54"><a href="#cb10-54" aria-hidden="true" tabindex="-1"></a>ax1.set_title(<span class="st">'Fence Effect &amp; Zero-Padding</span><span class="ch">\n</span><span class="st">'</span> <span class="op">+</span> <span class="st">'$x(t)=</span><span class="er">\</span><span class="st">mathrm{sin(10.5</span><span class="er">\</span><span class="st">pi t)}$'</span>, <span class="op">**</span>title_font)</span>
-<span id="cb10-55"><a href="#cb10-55" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-56"><a href="#cb10-56" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb10-57"><a href="#cb10-57" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-58"><a href="#cb10-58" aria-hidden="true" tabindex="-1"></a><span class="co"># plt.savefig(save_path + 'figure_dft_fence_effect_zero_padding' + '.png',bbox_inches='tight',dpi=300)</span></span>
-<span id="cb10-59"><a href="#cb10-59" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-60"><a href="#cb10-60" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> scienceplots</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>plt.style.use([<span class="st">'science'</span>, <span class="st">'nature'</span>, <span class="st">'notebook'</span>, <span class="st">'grid'</span>, <span class="st">'high-vis'</span>])</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>matplotlib ipympl</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>plt.close()</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>ax1 <span class="op">=</span> plt.subplot(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>omega0 <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> <span class="fl">5.</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">200</span>, endpoint<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>sig <span class="op">=</span> np.sin(omega0 <span class="op">*</span> t)</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>coefs <span class="op">=</span> np.fft.fft(sig)</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>freq <span class="op">=</span> np.fft.fftfreq(<span class="bu">len</span>(t), t[<span class="dv">1</span>] <span class="op">-</span> t[<span class="dv">0</span>])</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>pos_mask <span class="op">=</span> freq <span class="op">&gt;=</span> <span class="dv">0</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>ax1.stem(freq[pos_mask], np.<span class="bu">abs</span>(coefs)[pos_mask], linefmt <span class="op">=</span> <span class="st">'k'</span>, markerfmt <span class="op">=</span> <span class="st">'ks'</span>, basefmt <span class="op">=</span> <span class="st">'k-'</span>, label <span class="op">=</span> <span class="st">'Original</span><span class="ch">\n</span><span class="st">[$f_s=200</span><span class="er">\</span><span class="st"> Hz$, N = 200]'</span>)</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>coefs <span class="op">=</span> np.fft.fft(sig, n <span class="op">=</span> <span class="dv">229</span>)</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>freq <span class="op">=</span> np.fft.fftfreq(<span class="bu">len</span>(coefs), t[<span class="dv">1</span>] <span class="op">-</span> t[<span class="dv">0</span>])</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>pos_mask <span class="op">=</span> freq <span class="op">&gt;=</span> <span class="dv">0</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>ax1.stem(freq[pos_mask], <span class="op">-</span>np.<span class="bu">abs</span>(coefs)[pos_mask], linefmt <span class="op">=</span> <span class="st">'C0'</span>, markerfmt <span class="op">=</span> <span class="st">'C0o'</span>, basefmt <span class="op">=</span> <span class="st">'C0-'</span>, label <span class="op">=</span> <span class="st">'Zero-Padded</span><span class="ch">\n</span><span class="st">[$f_s=200</span><span class="er">\</span><span class="st"> Hz$, N = 229]'</span>)</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> [ax1,]:</span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">'Frequency [Hz]'</span>)</span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">'Magnitude [Arb]'</span>)</span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>    ax.set_xlim(<span class="op">-</span><span class="fl">0.5</span>, <span class="dv">20</span>)</span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>    ax.set_ylim(<span class="op">-</span><span class="dv">110</span>, <span class="dv">110</span>)</span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>    ax.grid(<span class="st">'on'</span>, linestyle <span class="op">=</span> <span class="st">'--'</span>)</span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>    _freq <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">20</span>, <span class="dv">2000</span>)</span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a>    ax.plot(_freq, <span class="dv">100</span> <span class="op">*</span> np.<span class="bu">abs</span>(np.sinc(np.<span class="bu">abs</span>(_freq <span class="op">-</span> <span class="fl">5.25</span>))), <span class="st">'C1-'</span>, alpha <span class="op">=</span> <span class="fl">1.</span>, zorder <span class="op">=</span> <span class="op">-</span><span class="dv">1</span>, label <span class="op">=</span> <span class="st">'Sinc Function'</span>)</span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a>    ax.plot(_freq, <span class="op">-</span><span class="dv">100</span> <span class="op">*</span> np.<span class="bu">abs</span>(np.sinc(np.<span class="bu">abs</span>(_freq <span class="op">-</span> <span class="fl">5.25</span>))), <span class="st">'C1-'</span>, alpha <span class="op">=</span> <span class="fl">1.</span>, zorder <span class="op">=</span> <span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a><span class="co"># ax1.legend(frameon = False)</span></span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a>ax1.legend(loc <span class="op">=</span> <span class="st">'upper right'</span>, ncol <span class="op">=</span> <span class="dv">1</span>, labelcolor<span class="op">=</span>[<span class="st">'C1'</span>, <span class="st">'k'</span>, <span class="st">'C0'</span>], frameon <span class="op">=</span> <span class="va">False</span>)</span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a><span class="co"># ax1.set_title(r'${\hat{x}(f)}$: ${N=200}$')</span></span>
+<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a><span class="co"># ax2.set_title(r'${\hat{x}(f)}$ Zero-Padded: ${N=229}$')</span></span>
+<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a>ax1.set_title(<span class="st">'Fence Effect &amp; Zero-Padding</span><span class="ch">\n</span><span class="st">'</span> <span class="op">+</span> <span class="st">'$x(t)=</span><span class="er">\</span><span class="st">mathrm{sin(10.5</span><span class="er">\</span><span class="st">pi t)}$'</span>, <span class="op">**</span>title_font)</span>
+<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a><span class="co"># plt.savefig(save_path + 'figure_dft_fence_effect_zero_padding' + '.png',bbox_inches='tight',dpi=300)</span></span>
+<span id="cb11-59"><a href="#cb11-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-60"><a href="#cb11-60" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Example of Zero-padding</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>coef <span class="op">=</span> np.fft.rfft(sig, n <span class="op">=</span> signal.size <span class="op">+</span> n_padding)</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>freq <span class="op">=</span> np.fft.rfftfreq(coef.size, dt)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Example of Zero-padding</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>coef <span class="op">=</span> np.fft.rfft(sig, n <span class="op">=</span> signal.size <span class="op">+</span> n_padding)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>freq <span class="op">=</span> np.fft.rfftfreq(coef.size, dt)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="other-padding-type" class="level2">
 <h2 class="anchored" data-anchor-id="other-padding-type">Other Padding Type</h2>
 <p>Package <code>pywt</code> supports several <a href="https://pywavelets.readthedocs.io/en/latest/ref/signal-extension-modes.html">other padding types</a>. These padding types can also be used in Fourier transform to reduce the edge effect. The following figure illustrates the different padding types:</p>
 <!-- fig-tabset:figure_padding_type.png -->
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-6-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-1" role="tab" aria-controls="tabset-6-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-2" role="tab" aria-controls="tabset-6-2" aria-selected="false" href="">Code</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-7-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-1" role="tab" aria-controls="tabset-7-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-7-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-2" role="tab" aria-controls="tabset-7-2" aria-selected="false" href="">Code</a></li></ul>
 <div class="tab-content">
-<div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
+<div id="tabset-7-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-7-1-tab">
 <p><img src="Figure/figure_padding_type.png" width="100%"></p>
 </div>
-<div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># synthetic test signal</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>sig <span class="op">=</span> <span class="dv">5</span> <span class="op">-</span> np.linspace(<span class="op">-</span><span class="fl">1.9</span>, <span class="fl">1.1</span>, <span class="dv">10</span>) <span class="op">**</span> <span class="dv">2</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>plt.close()</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>plt.subplots_adjust(hspace<span class="op">=</span><span class="fl">0.02</span>, wspace<span class="op">=</span><span class="fl">0.02</span>)</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize <span class="op">=</span> figsize_normal)</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(nrows<span class="op">=</span><span class="dv">3</span>, ncols<span class="op">=</span><span class="dv">3</span>, sharex<span class="op">=</span><span class="va">True</span>, sharey<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>ax1, ax2, ax3, ax4, ax5, ax6, ax7, ax8, ax9 <span class="op">=</span> axes.flatten()</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>pad_width <span class="op">=</span> <span class="dv">15</span>  <span class="co"># You can modify this value as needed</span></span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>sig_padded <span class="op">=</span> {</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">'constant'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'constant'</span>, constant_values<span class="op">=</span><span class="dv">0</span>),</span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">'edge'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'edge'</span>),</span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">'linear_ramp'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'linear_ramp'</span>, end_values<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">0</span>)),</span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">'reflect'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'reflect'</span>),</span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">'symmetric'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'symmetric'</span>),</span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">'wrap'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'wrap'</span>),</span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">'mean'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'mean'</span>),</span>
-<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">'maximum'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'maximum'</span>),</span>
-<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">'minimum'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'minimum'</span>)</span>
-<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, (key, padded_sig) <span class="kw">in</span> <span class="bu">zip</span>(axes.flatten(), sig_padded.items()):</span>
-<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    x_original <span class="op">=</span> np.arange(<span class="bu">len</span>(sig))  <span class="co"># Indices for the original signal</span></span>
-<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>    x_padded <span class="op">=</span> np.arange(<span class="op">-</span>pad_width, <span class="bu">len</span>(sig) <span class="op">+</span> pad_width)  <span class="co"># Indices for the padded signal</span></span>
-<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>    ax.plot(x_padded, padded_sig, <span class="st">'-'</span>, label<span class="op">=</span><span class="st">'Padded Signal'</span>, color<span class="op">=</span><span class="st">'C0'</span>)  <span class="co"># Padded signal in orange</span></span>
-<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>    ax.plot(x_original, sig, <span class="st">'-'</span>, label<span class="op">=</span><span class="st">'Original Signal'</span>, color<span class="op">=</span><span class="st">'C1'</span>, zorder<span class="op">=</span><span class="dv">2</span>)  <span class="co"># Original signal in blue</span></span>
-<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>    ax.plot(x_padded, padded_sig, <span class="st">'o'</span>, color<span class="op">=</span><span class="st">'C0'</span>)  <span class="co"># Padded signal in orange</span></span>
-<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>    ax.plot(x_original, sig, <span class="st">'o'</span>, color<span class="op">=</span><span class="st">'C1'</span>, zorder<span class="op">=</span><span class="dv">2</span>)  <span class="co"># Original signal in blue</span></span>
-<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>    ax.set_xticks(np.arange(<span class="op">-</span><span class="dv">30</span>, <span class="dv">30</span>, <span class="dv">10</span>))  <span class="co"># Set xticks every 10</span></span>
-<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>    ax.set_title(key, <span class="op">**</span>title_font)</span>
-<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">'Intensity</span><span class="ch">\n</span><span class="st">[Arb]'</span>)</span>
-<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">'Time [$</span><span class="er">\</span><span class="st">delta t$]'</span>)</span>
-<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>    ax.label_outer()  <span class="co"># Hide labels on inner plots</span></span>
-<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>    fig.set_size_inches(figsize_normal)</span>
-<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>    ax.autoscale(axis<span class="op">=</span><span class="st">'x'</span>, tight<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>ax1.set_ylim(<span class="op">-</span><span class="dv">1</span>, <span class="fl">5.5</span>)</span>
-<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a><span class="co"># ax1.set_xlim(-15, 20.)</span></span>
-<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a><span class="co"># Update the figure size to 8x6</span></span>
-<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a><span class="co"># Add a legend to the first subplot</span></span>
-<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a><span class="co"># axes.flatten()[0].legend(loc='upper center', frameon=False, ncol=2)</span></span>
-<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>][<span class="dv">1</span>].legend(loc <span class="op">=</span> <span class="st">'lower center'</span>, ncol <span class="op">=</span> <span class="dv">2</span>, labelcolor<span class="op">=</span><span class="st">"linecolor"</span>, handlelength <span class="op">=</span> <span class="dv">0</span>, handletextpad <span class="op">=</span> <span class="dv">0</span>, frameon <span class="op">=</span> <span class="va">False</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">0.5</span>, <span class="fl">1.15</span>))</span>
-<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a><span class="co"># plt.tight_layout()</span></span>
-<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a>plt.savefig(save_path <span class="op">+</span> <span class="st">'figure_padding_type.png'</span>,bbox_inches<span class="op">=</span><span class="st">'tight'</span>,dpi<span class="op">=</span><span class="dv">300</span>)</span>
-<span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tabset-7-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-7-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># synthetic test signal</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>sig <span class="op">=</span> <span class="dv">5</span> <span class="op">-</span> np.linspace(<span class="op">-</span><span class="fl">1.9</span>, <span class="fl">1.1</span>, <span class="dv">10</span>) <span class="op">**</span> <span class="dv">2</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>plt.close()</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>plt.subplots_adjust(hspace<span class="op">=</span><span class="fl">0.02</span>, wspace<span class="op">=</span><span class="fl">0.02</span>)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize <span class="op">=</span> figsize_normal)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(nrows<span class="op">=</span><span class="dv">3</span>, ncols<span class="op">=</span><span class="dv">3</span>, sharex<span class="op">=</span><span class="va">True</span>, sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>ax1, ax2, ax3, ax4, ax5, ax6, ax7, ax8, ax9 <span class="op">=</span> axes.flatten()</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>pad_width <span class="op">=</span> <span class="dv">15</span>  <span class="co"># You can modify this value as needed</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>sig_padded <span class="op">=</span> {</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">'constant'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'constant'</span>, constant_values<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">'edge'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'edge'</span>),</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">'linear_ramp'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'linear_ramp'</span>, end_values<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">0</span>)),</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">'reflect'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'reflect'</span>),</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">'symmetric'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'symmetric'</span>),</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">'wrap'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'wrap'</span>),</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">'mean'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'mean'</span>),</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">'maximum'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'maximum'</span>),</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">'minimum'</span>: np.pad(sig, pad_width<span class="op">=</span>pad_width, mode<span class="op">=</span><span class="st">'minimum'</span>)</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, (key, padded_sig) <span class="kw">in</span> <span class="bu">zip</span>(axes.flatten(), sig_padded.items()):</span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>    x_original <span class="op">=</span> np.arange(<span class="bu">len</span>(sig))  <span class="co"># Indices for the original signal</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>    x_padded <span class="op">=</span> np.arange(<span class="op">-</span>pad_width, <span class="bu">len</span>(sig) <span class="op">+</span> pad_width)  <span class="co"># Indices for the padded signal</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>    ax.plot(x_padded, padded_sig, <span class="st">'-'</span>, label<span class="op">=</span><span class="st">'Padded Signal'</span>, color<span class="op">=</span><span class="st">'C0'</span>)  <span class="co"># Padded signal in orange</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>    ax.plot(x_original, sig, <span class="st">'-'</span>, label<span class="op">=</span><span class="st">'Original Signal'</span>, color<span class="op">=</span><span class="st">'C1'</span>, zorder<span class="op">=</span><span class="dv">2</span>)  <span class="co"># Original signal in blue</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>    ax.plot(x_padded, padded_sig, <span class="st">'o'</span>, color<span class="op">=</span><span class="st">'C0'</span>)  <span class="co"># Padded signal in orange</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>    ax.plot(x_original, sig, <span class="st">'o'</span>, color<span class="op">=</span><span class="st">'C1'</span>, zorder<span class="op">=</span><span class="dv">2</span>)  <span class="co"># Original signal in blue</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>    ax.set_xticks(np.arange(<span class="op">-</span><span class="dv">30</span>, <span class="dv">30</span>, <span class="dv">10</span>))  <span class="co"># Set xticks every 10</span></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>    ax.set_title(key, <span class="op">**</span>title_font)</span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">'Intensity</span><span class="ch">\n</span><span class="st">[Arb]'</span>)</span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">'Time [$</span><span class="er">\</span><span class="st">delta t$]'</span>)</span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>    ax.label_outer()  <span class="co"># Hide labels on inner plots</span></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>    fig.set_size_inches(figsize_normal)</span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>    ax.autoscale(axis<span class="op">=</span><span class="st">'x'</span>, tight<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a>ax1.set_ylim(<span class="op">-</span><span class="dv">1</span>, <span class="fl">5.5</span>)</span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a><span class="co"># ax1.set_xlim(-15, 20.)</span></span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a><span class="co"># Update the figure size to 8x6</span></span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a><span class="co"># Add a legend to the first subplot</span></span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a><span class="co"># axes.flatten()[0].legend(loc='upper center', frameon=False, ncol=2)</span></span>
+<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>][<span class="dv">1</span>].legend(loc <span class="op">=</span> <span class="st">'lower center'</span>, ncol <span class="op">=</span> <span class="dv">2</span>, labelcolor<span class="op">=</span><span class="st">"linecolor"</span>, handlelength <span class="op">=</span> <span class="dv">0</span>, handletextpad <span class="op">=</span> <span class="dv">0</span>, frameon <span class="op">=</span> <span class="va">False</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">0.5</span>, <span class="fl">1.15</span>))</span>
+<span id="cb13-46"><a href="#cb13-46" aria-hidden="true" tabindex="-1"></a><span class="co"># plt.tight_layout()</span></span>
+<span id="cb13-47"><a href="#cb13-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-48"><a href="#cb13-48" aria-hidden="true" tabindex="-1"></a>plt.savefig(save_path <span class="op">+</span> <span class="st">'figure_padding_type.png'</span>,bbox_inches<span class="op">=</span><span class="st">'tight'</span>,dpi<span class="op">=</span><span class="dv">300</span>)</span>
+<span id="cb13-49"><a href="#cb13-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-50"><a href="#cb13-50" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -1238,7 +1304,7 @@ w[n]&amp;=\frac{1}{2}\left[1-\mathrm{cos} \left(\frac{2\pi n}{N}\right)\right]
 Different Pat Padding Mode Supported by pywt.pad
 </p>
 <p>The padding can be implemented using:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>pywt.pad(x, pad_widths, mode)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>pywt.pad(x, pad_widths, mode)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>where <code>pad_widths</code> is a tuple of two integers indicating the number of values padded to the edges of each axis, and <code>mode</code> is a string representing the padding type. The supported padding types include:</p>
 <ul>
 <li><p><code>zero</code> - <strong>zero-padding</strong> - signal is extended by adding zero samples:</p>
@@ -1255,7 +1321,7 @@ Different Pat Padding Mode Supported by pywt.pad
 <li><p><code>antisymmetric</code> - <strong>anti-symmetric padding</strong> - signal is extended by <em>mirroring</em> and negating samples. This mode is also known as half-sample anti-symmetric:</p>
 <pre><code>... -x2 -x1 | x1 x2 ... xn | -xn -xn-1 ...</code></pre></li>
 <li><p><code>antireflect</code> - <strong>anti-symmetric-reflect padding</strong> - signal is extended by <em>reflecting</em> anti-symmetrically about the edge samples. This mode is also known as whole-sample anti-symmetric:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>... (<span class="dv">2</span><span class="op">*</span>x1 <span class="op">-</span> x3) (<span class="dv">2</span><span class="op">*</span>x1 <span class="op">-</span> x2) <span class="op">|</span> x1 x2 ... xn <span class="op">|</span> (<span class="dv">2</span><span class="op">*</span>xn <span class="op">-</span> xn<span class="op">-</span><span class="dv">1</span>) (<span class="dv">2</span><span class="op">*</span>xn <span class="op">-</span> xn<span class="op">-</span><span class="dv">2</span>) ...</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>... (<span class="dv">2</span><span class="op">*</span>x1 <span class="op">-</span> x3) (<span class="dv">2</span><span class="op">*</span>x1 <span class="op">-</span> x2) <span class="op">|</span> x1 x2 ... xn <span class="op">|</span> (<span class="dv">2</span><span class="op">*</span>xn <span class="op">-</span> xn<span class="op">-</span><span class="dv">1</span>) (<span class="dv">2</span><span class="op">*</span>xn <span class="op">-</span> xn<span class="op">-</span><span class="dv">2</span>) ...</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 </ul>
 </section>
 <section id="application-stiffness-of-a-piano-string" class="level2">
@@ -1272,68 +1338,68 @@ f_n = n f_1 \sqrt{1 + B n^2}, \qquad B = \frac{\pi^2 E I}{T L^2}
 <p>Spectral analysis makes this inharmonicity directly measurable. The Welch PSD of a piano note shows peaks at the partial frequencies; fitting <span class="math inline">f_n = n f_1\sqrt{1+Bn^2}</span> to the detected peak positions recovers <span class="math inline">B</span> with no contact measurement of the string.</p>
 <!-- fig-tabset:figure_piano_harmonic.png -->
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-7-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-1" role="tab" aria-controls="tabset-7-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-7-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-2" role="tab" aria-controls="tabset-7-2" aria-selected="false" href="">Code</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-8-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-1" role="tab" aria-controls="tabset-8-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-8-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-2" role="tab" aria-controls="tabset-8-2" aria-selected="false" href="">Code</a></li></ul>
 <div class="tab-content">
-<div id="tabset-7-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-7-1-tab">
+<div id="tabset-8-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-8-1-tab">
 <p><img src="Figure/figure_piano_harmonic.png" width="100%"></p>
 </div>
-<div id="tabset-7-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-7-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.signal <span class="im">import</span> welch, find_peaks</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> curve_fit</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ── Synthesise middle-C piano note (16 inharmonic partials) ──────────────</span></span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>f1 <span class="op">=</span> <span class="fl">261.63</span>          <span class="co"># fundamental – middle C [Hz]</span></span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>B  <span class="op">=</span> <span class="fl">2.6e-4</span>          <span class="co"># inharmonicity coefficient (concert grand, C4)</span></span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>fs <span class="op">=</span> <span class="dv">44_100</span>          <span class="co"># sample rate [Hz]</span></span>
-<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>N  <span class="op">=</span> <span class="bu">int</span>(fs <span class="op">*</span> <span class="fl">2.0</span>)   <span class="co"># 2-second note</span></span>
-<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>t  <span class="op">=</span> np.arange(N) <span class="op">/</span> fs</span>
-<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>sig <span class="op">=</span> np.zeros(N)</span>
-<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">17</span>):</span>
-<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>    fn   <span class="op">=</span> n <span class="op">*</span> f1 <span class="op">*</span> np.sqrt(<span class="dv">1</span> <span class="op">+</span> B <span class="op">*</span> n<span class="op">**</span><span class="dv">2</span>)</span>
-<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>    sig <span class="op">+=</span> (<span class="fl">1.0</span> <span class="op">/</span> n<span class="op">**</span><span class="fl">0.65</span>) <span class="op">*</span> np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> fn <span class="op">*</span> t) <span class="op">*</span> np.exp(<span class="op">-</span>t <span class="op">/</span> (<span class="fl">0.6</span> <span class="op">+</span> <span class="fl">3.0</span> <span class="op">/</span> n))</span>
-<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>sig <span class="op">+=</span> <span class="fl">0.008</span> <span class="op">*</span> np.random.default_rng(<span class="dv">42</span>).standard_normal(N)</span>
-<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a><span class="co"># ── Welch PSD ─────────────────────────────────────────────────────────────</span></span>
-<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>freq, psd <span class="op">=</span> welch(sig, fs<span class="op">=</span>fs, nperseg<span class="op">=</span>N <span class="op">//</span> <span class="dv">4</span>, window<span class="op">=</span><span class="st">'hann'</span>)</span>
-<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a><span class="co"># ── Harmonic peak detection ───────────────────────────────────────────────</span></span>
-<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>peak_idx, _ <span class="op">=</span> find_peaks(np.log10(psd <span class="op">+</span> <span class="fl">1e-20</span>), prominence<span class="op">=</span><span class="fl">0.3</span>,</span>
-<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>                          distance<span class="op">=</span><span class="bu">int</span>(f1 <span class="op">*</span> <span class="fl">0.7</span> <span class="op">/</span> (freq[<span class="dv">1</span>] <span class="op">-</span> freq[<span class="dv">0</span>])))</span>
-<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a>peak_idx <span class="op">=</span> peak_idx[freq[peak_idx] <span class="op">&lt;</span> <span class="dv">5000</span>]</span>
-<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a>n_det    <span class="op">=</span> peak_idx.size</span>
-<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a>n_nums   <span class="op">=</span> np.arange(<span class="dv">1</span>, n_det <span class="op">+</span> <span class="dv">1</span>)</span>
-<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a><span class="co"># ── Fit inharmonicity model ───────────────────────────────────────────────</span></span>
-<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a>popt, _ <span class="op">=</span> curve_fit(<span class="kw">lambda</span> n, B: f1 <span class="op">*</span> n <span class="op">*</span> np.sqrt(<span class="dv">1</span> <span class="op">+</span> B <span class="op">*</span> n <span class="op">*</span> n),</span>
-<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a>                    n_nums, freq[peak_idx], p0<span class="op">=</span>[<span class="fl">1e-4</span>])</span>
-<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a>B_fit <span class="op">=</span> popt[<span class="dv">0</span>]</span>
-<span id="cb21-31"><a href="#cb21-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-32"><a href="#cb21-32" aria-hidden="true" tabindex="-1"></a><span class="co"># ── Plot ──────────────────────────────────────────────────────────────────</span></span>
-<span id="cb21-33"><a href="#cb21-33" aria-hidden="true" tabindex="-1"></a>plt.close()</span>
-<span id="cb21-34"><a href="#cb21-34" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
-<span id="cb21-35"><a href="#cb21-35" aria-hidden="true" tabindex="-1"></a>ax1 <span class="op">=</span> plt.subplot(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>)</span>
-<span id="cb21-36"><a href="#cb21-36" aria-hidden="true" tabindex="-1"></a>ax2 <span class="op">=</span> plt.subplot(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>)</span>
-<span id="cb21-37"><a href="#cb21-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-38"><a href="#cb21-38" aria-hidden="true" tabindex="-1"></a>ax1.semilogy(freq, psd, <span class="st">'k-'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
-<span id="cb21-39"><a href="#cb21-39" aria-hidden="true" tabindex="-1"></a>ax1.semilogy(freq[peak_idx], psd[peak_idx], <span class="st">'C0o'</span>, ms<span class="op">=</span><span class="dv">4</span>)</span>
-<span id="cb21-40"><a href="#cb21-40" aria-hidden="true" tabindex="-1"></a>ax1.set_xlim(<span class="dv">0</span>, <span class="dv">5000</span>)</span>
-<span id="cb21-41"><a href="#cb21-41" aria-hidden="true" tabindex="-1"></a>ax1.set_xlabel(<span class="st">'Frequency [Hz]'</span>)</span>
-<span id="cb21-42"><a href="#cb21-42" aria-hidden="true" tabindex="-1"></a>ax1.set_ylabel(<span class="st">'Power Spectral Density [Arb$^2$/Hz]'</span>)</span>
-<span id="cb21-43"><a href="#cb21-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-44"><a href="#cb21-44" aria-hidden="true" tabindex="-1"></a>n_dense <span class="op">=</span> np.linspace(<span class="fl">0.8</span>, n_det <span class="op">+</span> <span class="fl">0.3</span>, <span class="dv">300</span>)</span>
-<span id="cb21-45"><a href="#cb21-45" aria-hidden="true" tabindex="-1"></a>ax2.plot(n_nums, freq[peak_idx], <span class="st">'C0o'</span>, ms<span class="op">=</span><span class="dv">4</span>, label<span class="op">=</span><span class="st">'Measured peaks'</span>)</span>
-<span id="cb21-46"><a href="#cb21-46" aria-hidden="true" tabindex="-1"></a>ax2.plot(n_dense, f1 <span class="op">*</span> n_dense, <span class="st">'k--'</span>, alpha<span class="op">=</span><span class="fl">0.6</span>, label<span class="op">=</span><span class="st">'$nf_1$  (ideal)'</span>)</span>
-<span id="cb21-47"><a href="#cb21-47" aria-hidden="true" tabindex="-1"></a>ax2.plot(n_dense, f1 <span class="op">*</span> n_dense <span class="op">*</span> np.sqrt(<span class="dv">1</span> <span class="op">+</span> B_fit <span class="op">*</span> n_dense<span class="op">**</span><span class="dv">2</span>),</span>
-<span id="cb21-48"><a href="#cb21-48" aria-hidden="true" tabindex="-1"></a>         <span class="st">'C1-'</span>, lw<span class="op">=</span><span class="fl">1.5</span>, label<span class="op">=</span><span class="vs">fr'Fit  </span><span class="dv">$</span><span class="vs">B=</span><span class="sc">{</span>B_fit<span class="sc">:.2e}</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb21-49"><a href="#cb21-49" aria-hidden="true" tabindex="-1"></a>ax2.xaxis.set_major_locator(ticker.MultipleLocator(<span class="dv">2</span>))</span>
-<span id="cb21-50"><a href="#cb21-50" aria-hidden="true" tabindex="-1"></a>ax2.set_xlabel(<span class="st">'Harmonic Number'</span>)</span>
-<span id="cb21-51"><a href="#cb21-51" aria-hidden="true" tabindex="-1"></a>ax2.set_ylabel(<span class="st">'Frequency [Hz]'</span>)</span>
-<span id="cb21-52"><a href="#cb21-52" aria-hidden="true" tabindex="-1"></a>ax2.legend(loc<span class="op">=</span><span class="st">'upper left'</span>, ncol<span class="op">=</span><span class="dv">1</span>, labelcolor<span class="op">=</span>[<span class="st">'C0'</span>, <span class="st">'k'</span>, <span class="st">'C1'</span>], frameon<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb21-53"><a href="#cb21-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-54"><a href="#cb21-54" aria-hidden="true" tabindex="-1"></a>plt.suptitle(<span class="st">'Piano String Inharmonicity'</span>, <span class="op">**</span>title_font)</span>
-<span id="cb21-55"><a href="#cb21-55" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb21-56"><a href="#cb21-56" aria-hidden="true" tabindex="-1"></a>plt.savefig(save_path <span class="op">+</span> <span class="st">'figure_piano_harmonic.png'</span>, bbox_inches<span class="op">=</span><span class="st">'tight'</span>, dpi<span class="op">=</span><span class="dv">300</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tabset-8-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-8-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.signal <span class="im">import</span> welch, find_peaks</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> curve_fit</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ── Synthesise middle-C piano note (16 inharmonic partials) ──────────────</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>f1 <span class="op">=</span> <span class="fl">261.63</span>          <span class="co"># fundamental – middle C [Hz]</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>B  <span class="op">=</span> <span class="fl">2.6e-4</span>          <span class="co"># inharmonicity coefficient (concert grand, C4)</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>fs <span class="op">=</span> <span class="dv">44_100</span>          <span class="co"># sample rate [Hz]</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>N  <span class="op">=</span> <span class="bu">int</span>(fs <span class="op">*</span> <span class="fl">2.0</span>)   <span class="co"># 2-second note</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>t  <span class="op">=</span> np.arange(N) <span class="op">/</span> fs</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>sig <span class="op">=</span> np.zeros(N)</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">17</span>):</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>    fn   <span class="op">=</span> n <span class="op">*</span> f1 <span class="op">*</span> np.sqrt(<span class="dv">1</span> <span class="op">+</span> B <span class="op">*</span> n<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>    sig <span class="op">+=</span> (<span class="fl">1.0</span> <span class="op">/</span> n<span class="op">**</span><span class="fl">0.65</span>) <span class="op">*</span> np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> fn <span class="op">*</span> t) <span class="op">*</span> np.exp(<span class="op">-</span>t <span class="op">/</span> (<span class="fl">0.6</span> <span class="op">+</span> <span class="fl">3.0</span> <span class="op">/</span> n))</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>sig <span class="op">+=</span> <span class="fl">0.008</span> <span class="op">*</span> np.random.default_rng(<span class="dv">42</span>).standard_normal(N)</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a><span class="co"># ── Welch PSD ─────────────────────────────────────────────────────────────</span></span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>freq, psd <span class="op">=</span> welch(sig, fs<span class="op">=</span>fs, nperseg<span class="op">=</span>N <span class="op">//</span> <span class="dv">4</span>, window<span class="op">=</span><span class="st">'hann'</span>)</span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a><span class="co"># ── Harmonic peak detection ───────────────────────────────────────────────</span></span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>peak_idx, _ <span class="op">=</span> find_peaks(np.log10(psd <span class="op">+</span> <span class="fl">1e-20</span>), prominence<span class="op">=</span><span class="fl">0.3</span>,</span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a>                          distance<span class="op">=</span><span class="bu">int</span>(f1 <span class="op">*</span> <span class="fl">0.7</span> <span class="op">/</span> (freq[<span class="dv">1</span>] <span class="op">-</span> freq[<span class="dv">0</span>])))</span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>peak_idx <span class="op">=</span> peak_idx[freq[peak_idx] <span class="op">&lt;</span> <span class="dv">5000</span>]</span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a>n_det    <span class="op">=</span> peak_idx.size</span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a>n_nums   <span class="op">=</span> np.arange(<span class="dv">1</span>, n_det <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a><span class="co"># ── Fit inharmonicity model ───────────────────────────────────────────────</span></span>
+<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a>popt, _ <span class="op">=</span> curve_fit(<span class="kw">lambda</span> n, B: f1 <span class="op">*</span> n <span class="op">*</span> np.sqrt(<span class="dv">1</span> <span class="op">+</span> B <span class="op">*</span> n <span class="op">*</span> n),</span>
+<span id="cb22-29"><a href="#cb22-29" aria-hidden="true" tabindex="-1"></a>                    n_nums, freq[peak_idx], p0<span class="op">=</span>[<span class="fl">1e-4</span>])</span>
+<span id="cb22-30"><a href="#cb22-30" aria-hidden="true" tabindex="-1"></a>B_fit <span class="op">=</span> popt[<span class="dv">0</span>]</span>
+<span id="cb22-31"><a href="#cb22-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-32"><a href="#cb22-32" aria-hidden="true" tabindex="-1"></a><span class="co"># ── Plot ──────────────────────────────────────────────────────────────────</span></span>
+<span id="cb22-33"><a href="#cb22-33" aria-hidden="true" tabindex="-1"></a>plt.close()</span>
+<span id="cb22-34"><a href="#cb22-34" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb22-35"><a href="#cb22-35" aria-hidden="true" tabindex="-1"></a>ax1 <span class="op">=</span> plt.subplot(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>)</span>
+<span id="cb22-36"><a href="#cb22-36" aria-hidden="true" tabindex="-1"></a>ax2 <span class="op">=</span> plt.subplot(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb22-37"><a href="#cb22-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-38"><a href="#cb22-38" aria-hidden="true" tabindex="-1"></a>ax1.semilogy(freq, psd, <span class="st">'k-'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb22-39"><a href="#cb22-39" aria-hidden="true" tabindex="-1"></a>ax1.semilogy(freq[peak_idx], psd[peak_idx], <span class="st">'C0o'</span>, ms<span class="op">=</span><span class="dv">4</span>)</span>
+<span id="cb22-40"><a href="#cb22-40" aria-hidden="true" tabindex="-1"></a>ax1.set_xlim(<span class="dv">0</span>, <span class="dv">5000</span>)</span>
+<span id="cb22-41"><a href="#cb22-41" aria-hidden="true" tabindex="-1"></a>ax1.set_xlabel(<span class="st">'Frequency [Hz]'</span>)</span>
+<span id="cb22-42"><a href="#cb22-42" aria-hidden="true" tabindex="-1"></a>ax1.set_ylabel(<span class="st">'Power Spectral Density [Arb$^2$/Hz]'</span>)</span>
+<span id="cb22-43"><a href="#cb22-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-44"><a href="#cb22-44" aria-hidden="true" tabindex="-1"></a>n_dense <span class="op">=</span> np.linspace(<span class="fl">0.8</span>, n_det <span class="op">+</span> <span class="fl">0.3</span>, <span class="dv">300</span>)</span>
+<span id="cb22-45"><a href="#cb22-45" aria-hidden="true" tabindex="-1"></a>ax2.plot(n_nums, freq[peak_idx], <span class="st">'C0o'</span>, ms<span class="op">=</span><span class="dv">4</span>, label<span class="op">=</span><span class="st">'Measured peaks'</span>)</span>
+<span id="cb22-46"><a href="#cb22-46" aria-hidden="true" tabindex="-1"></a>ax2.plot(n_dense, f1 <span class="op">*</span> n_dense, <span class="st">'k--'</span>, alpha<span class="op">=</span><span class="fl">0.6</span>, label<span class="op">=</span><span class="st">'$nf_1$  (ideal)'</span>)</span>
+<span id="cb22-47"><a href="#cb22-47" aria-hidden="true" tabindex="-1"></a>ax2.plot(n_dense, f1 <span class="op">*</span> n_dense <span class="op">*</span> np.sqrt(<span class="dv">1</span> <span class="op">+</span> B_fit <span class="op">*</span> n_dense<span class="op">**</span><span class="dv">2</span>),</span>
+<span id="cb22-48"><a href="#cb22-48" aria-hidden="true" tabindex="-1"></a>         <span class="st">'C1-'</span>, lw<span class="op">=</span><span class="fl">1.5</span>, label<span class="op">=</span><span class="vs">fr'Fit  </span><span class="dv">$</span><span class="vs">B=</span><span class="sc">{</span>B_fit<span class="sc">:.2e}</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb22-49"><a href="#cb22-49" aria-hidden="true" tabindex="-1"></a>ax2.xaxis.set_major_locator(ticker.MultipleLocator(<span class="dv">2</span>))</span>
+<span id="cb22-50"><a href="#cb22-50" aria-hidden="true" tabindex="-1"></a>ax2.set_xlabel(<span class="st">'Harmonic Number'</span>)</span>
+<span id="cb22-51"><a href="#cb22-51" aria-hidden="true" tabindex="-1"></a>ax2.set_ylabel(<span class="st">'Frequency [Hz]'</span>)</span>
+<span id="cb22-52"><a href="#cb22-52" aria-hidden="true" tabindex="-1"></a>ax2.legend(loc<span class="op">=</span><span class="st">'upper left'</span>, ncol<span class="op">=</span><span class="dv">1</span>, labelcolor<span class="op">=</span>[<span class="st">'C0'</span>, <span class="st">'k'</span>, <span class="st">'C1'</span>], frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb22-53"><a href="#cb22-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-54"><a href="#cb22-54" aria-hidden="true" tabindex="-1"></a>plt.suptitle(<span class="st">'Piano String Inharmonicity'</span>, <span class="op">**</span>title_font)</span>
+<span id="cb22-55"><a href="#cb22-55" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb22-56"><a href="#cb22-56" aria-hidden="true" tabindex="-1"></a>plt.savefig(save_path <span class="op">+</span> <span class="st">'figure_piano_harmonic.png'</span>, bbox_inches<span class="op">=</span><span class="st">'tight'</span>, dpi<span class="op">=</span><span class="dv">300</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -1343,69 +1409,69 @@ f_n = n f_1 \sqrt{1 + B n^2}, \qquad B = \frac{\pi^2 E I}{T L^2}
 <p>A non-sinuous, periodic signal usually has a broad Fourier spectrum concentrating at not only the fundamental frequency <span class="math inline">f_0</span> but also its <strong>harmonic</strong> <span class="math inline">f_n=nf_0</span>. Like, a sawtooth waves have a Fourier coefficient decreases with <span class="math inline">1/n</span> where <span class="math inline">n</span> is the harmonic order while the coefficients at the rest frequencies remain zero. Therefore, there exists a periodic structure with period of <span class="math inline">f_0</span> in the Fourier domain.</p>
 <!-- fig-tabset:figure_cepstrum.png -->
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-8-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-1" role="tab" aria-controls="tabset-8-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-8-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-2" role="tab" aria-controls="tabset-8-2" aria-selected="false" href="">Code</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-9-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-9-1" role="tab" aria-controls="tabset-9-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-9-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-9-2" role="tab" aria-controls="tabset-9-2" aria-selected="false" href="">Code</a></li></ul>
 <div class="tab-content">
-<div id="tabset-8-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-8-1-tab">
+<div id="tabset-9-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-9-1-tab">
 <p><img src="Figure/figure_cepstrum.png" width="100%"></p>
 </div>
-<div id="tabset-8-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-8-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>plt.close()</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">16</span>, <span class="dv">4</span>))</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="dv">2</span> <span class="op">**</span> <span class="dv">8</span></span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>omega0 <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> <span class="fl">4.0</span></span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, N, endpoint<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>dt <span class="op">=</span> t[<span class="dv">1</span>] <span class="op">-</span> t[<span class="dv">0</span>]</span>
-<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>fs <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> dt</span>
-<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>sig <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> ((omega0 <span class="op">/</span> <span class="dv">2</span> <span class="op">/</span> np.pi <span class="op">*</span> t) <span class="op">%</span> <span class="fl">1.0</span> <span class="op">-</span> <span class="fl">0.5</span>)</span>
-<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Add white noise for preventing getting a log(abs(0))</span></span>
-<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>sig <span class="op">+=</span> np.random.randn(t.size) <span class="op">*</span> <span class="fl">1e-2</span></span>
-<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>freq <span class="op">=</span> np.fft.rfftfreq(N, dt)</span>
-<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>coef <span class="op">=</span> np.fft.rfft(sig)</span>
-<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>log_abs_X <span class="op">=</span> np.log(np.<span class="bu">abs</span>(coef))</span>
-<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>log_abs_X <span class="op">-=</span> np.mean(log_abs_X)  <span class="co"># Remove DC component for cepstrum calculation</span></span>
-<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>cepstrum <span class="op">=</span> np.fft.rfft(log_abs_X)</span>
-<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> freq[<span class="dv">1</span>] <span class="op">-</span> freq[<span class="dv">0</span>]</span>
-<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>quefrency <span class="op">=</span> np.fft.rfftfreq(log_abs_X.size, df)</span>
-<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>ax1 <span class="op">=</span> plt.subplot(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">1</span>)</span>
-<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a>ax2 <span class="op">=</span> plt.subplot(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">2</span>)</span>
-<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a>ax3 <span class="op">=</span> plt.subplot(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">3</span>)</span>
-<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a>ax1.plot(t, sig, <span class="st">'ko-'</span>, label<span class="op">=</span><span class="st">'Signal'</span>)</span>
-<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a>ax2.stem(freq, np.<span class="bu">abs</span>(coef), linefmt<span class="op">=</span><span class="st">'k'</span>, markerfmt<span class="op">=</span><span class="st">'k'</span>, basefmt<span class="op">=</span><span class="st">'k'</span>)</span>
-<span id="cb22-29"><a href="#cb22-29" aria-hidden="true" tabindex="-1"></a>ax2.plot(freq, <span class="dv">4</span> <span class="op">/</span> freq <span class="op">*</span> np.<span class="bu">abs</span>(coef)[<span class="dv">4</span>], <span class="st">'r--'</span>, label<span class="op">=</span><span class="st">'1/f'</span>, zorder <span class="op">=</span> <span class="dv">0</span>)</span>
-<span id="cb22-30"><a href="#cb22-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-31"><a href="#cb22-31" aria-hidden="true" tabindex="-1"></a>ax3.stem(quefrency, np.<span class="bu">abs</span>(cepstrum), linefmt<span class="op">=</span><span class="st">'k'</span>, markerfmt<span class="op">=</span><span class="st">'k'</span>, basefmt<span class="op">=</span><span class="st">'k'</span>)</span>
-<span id="cb22-32"><a href="#cb22-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-33"><a href="#cb22-33" aria-hidden="true" tabindex="-1"></a>ax2.text(<span class="dv">30</span>, <span class="dv">30</span>, <span class="st">'Harmonics'</span>, color <span class="op">=</span> <span class="st">'k'</span>, ha <span class="op">=</span> <span class="st">'center'</span>, va <span class="op">=</span> <span class="st">'bottom'</span>, <span class="op">**</span>title_font)</span>
-<span id="cb22-34"><a href="#cb22-34" aria-hidden="true" tabindex="-1"></a>ax2.text(<span class="dv">12</span>, <span class="dv">30</span>, <span class="st">'$X[k]</span><span class="er">\</span><span class="st">propto 1/k $'</span>, color <span class="op">=</span> <span class="st">'C1'</span>, ha <span class="op">=</span> <span class="st">'center'</span>, va <span class="op">=</span> <span class="st">'bottom'</span>, <span class="op">**</span>title_font, rotation <span class="op">=</span> <span class="op">-</span><span class="dv">70</span>)</span>
-<span id="cb22-35"><a href="#cb22-35" aria-hidden="true" tabindex="-1"></a>ax3.text(<span class="dv">1</span> <span class="op">/</span> (omega0 <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> np.pi)), <span class="dv">135</span>, <span class="st">'4 Hz'</span>, color <span class="op">=</span> <span class="st">'k'</span>, ha <span class="op">=</span> <span class="st">'center'</span>, va <span class="op">=</span> <span class="st">'center'</span>, <span class="op">**</span>title_font)</span>
-<span id="cb22-36"><a href="#cb22-36" aria-hidden="true" tabindex="-1"></a>ax3.set_ylim(<span class="op">-</span><span class="fl">0.5</span>, <span class="dv">150</span>)</span>
-<span id="cb22-37"><a href="#cb22-37" aria-hidden="true" tabindex="-1"></a><span class="co"># ax3.set_yscale('log')</span></span>
-<span id="cb22-38"><a href="#cb22-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-39"><a href="#cb22-39" aria-hidden="true" tabindex="-1"></a>ax1.set_title(<span class="st">'Signal'</span>, <span class="op">**</span>title_font)</span>
-<span id="cb22-40"><a href="#cb22-40" aria-hidden="true" tabindex="-1"></a>ax2.set_title(<span class="st">'FFT Magnitude'</span>, <span class="op">**</span>title_font)</span>
-<span id="cb22-41"><a href="#cb22-41" aria-hidden="true" tabindex="-1"></a>ax3.set_title(<span class="st">'Cepstrum'</span>, <span class="op">**</span>title_font)</span>
-<span id="cb22-42"><a href="#cb22-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-43"><a href="#cb22-43" aria-hidden="true" tabindex="-1"></a>ax1.set_xlabel(<span class="st">'Time [s]'</span>)</span>
-<span id="cb22-44"><a href="#cb22-44" aria-hidden="true" tabindex="-1"></a>ax2.set_xlabel(<span class="st">'Frequency [Hz]'</span>)</span>
-<span id="cb22-45"><a href="#cb22-45" aria-hidden="true" tabindex="-1"></a>ax3.set_xlabel(<span class="st">'Quefrency [s]'</span>)</span>
-<span id="cb22-46"><a href="#cb22-46" aria-hidden="true" tabindex="-1"></a>ax1.set_ylabel(<span class="st">'Intensity [Arb]'</span>)</span>
-<span id="cb22-47"><a href="#cb22-47" aria-hidden="true" tabindex="-1"></a>ax2.set_ylabel(<span class="st">'Magnitude [Arb]'</span>)</span>
-<span id="cb22-48"><a href="#cb22-48" aria-hidden="true" tabindex="-1"></a>ax3.set_ylabel(<span class="st">'Intensity [Arb]'</span>)</span>
-<span id="cb22-49"><a href="#cb22-49" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-50"><a href="#cb22-50" aria-hidden="true" tabindex="-1"></a>ax2.set_ylim(<span class="op">-</span><span class="dv">5</span>, <span class="dv">90</span>)</span>
-<span id="cb22-51"><a href="#cb22-51" aria-hidden="true" tabindex="-1"></a>ax2.set_xlim(<span class="op">-</span><span class="dv">2</span>, <span class="dv">60</span>)</span>
-<span id="cb22-52"><a href="#cb22-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-53"><a href="#cb22-53" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb22-54"><a href="#cb22-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-55"><a href="#cb22-55" aria-hidden="true" tabindex="-1"></a>plt.savefig(save_path <span class="op">+</span> <span class="st">'figure_cepstrum'</span> <span class="op">+</span> <span class="st">'.png'</span>,bbox_inches<span class="op">=</span><span class="st">'tight'</span>,dpi<span class="op">=</span><span class="dv">300</span>)</span>
-<span id="cb22-56"><a href="#cb22-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-57"><a href="#cb22-57" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tabset-9-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-9-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>plt.close()</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">16</span>, <span class="dv">4</span>))</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="dv">2</span> <span class="op">**</span> <span class="dv">8</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>omega0 <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> <span class="fl">4.0</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, N, endpoint<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>dt <span class="op">=</span> t[<span class="dv">1</span>] <span class="op">-</span> t[<span class="dv">0</span>]</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>fs <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> dt</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>sig <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> ((omega0 <span class="op">/</span> <span class="dv">2</span> <span class="op">/</span> np.pi <span class="op">*</span> t) <span class="op">%</span> <span class="fl">1.0</span> <span class="op">-</span> <span class="fl">0.5</span>)</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Add white noise for preventing getting a log(abs(0))</span></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>sig <span class="op">+=</span> np.random.randn(t.size) <span class="op">*</span> <span class="fl">1e-2</span></span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>freq <span class="op">=</span> np.fft.rfftfreq(N, dt)</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>coef <span class="op">=</span> np.fft.rfft(sig)</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>log_abs_X <span class="op">=</span> np.log(np.<span class="bu">abs</span>(coef))</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>log_abs_X <span class="op">-=</span> np.mean(log_abs_X)  <span class="co"># Remove DC component for cepstrum calculation</span></span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>cepstrum <span class="op">=</span> np.fft.rfft(log_abs_X)</span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> freq[<span class="dv">1</span>] <span class="op">-</span> freq[<span class="dv">0</span>]</span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>quefrency <span class="op">=</span> np.fft.rfftfreq(log_abs_X.size, df)</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a>ax1 <span class="op">=</span> plt.subplot(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">1</span>)</span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>ax2 <span class="op">=</span> plt.subplot(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">2</span>)</span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a>ax3 <span class="op">=</span> plt.subplot(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">3</span>)</span>
+<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a>ax1.plot(t, sig, <span class="st">'ko-'</span>, label<span class="op">=</span><span class="st">'Signal'</span>)</span>
+<span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>ax2.stem(freq, np.<span class="bu">abs</span>(coef), linefmt<span class="op">=</span><span class="st">'k'</span>, markerfmt<span class="op">=</span><span class="st">'k'</span>, basefmt<span class="op">=</span><span class="st">'k'</span>)</span>
+<span id="cb23-29"><a href="#cb23-29" aria-hidden="true" tabindex="-1"></a>ax2.plot(freq, <span class="dv">4</span> <span class="op">/</span> freq <span class="op">*</span> np.<span class="bu">abs</span>(coef)[<span class="dv">4</span>], <span class="st">'r--'</span>, label<span class="op">=</span><span class="st">'1/f'</span>, zorder <span class="op">=</span> <span class="dv">0</span>)</span>
+<span id="cb23-30"><a href="#cb23-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-31"><a href="#cb23-31" aria-hidden="true" tabindex="-1"></a>ax3.stem(quefrency, np.<span class="bu">abs</span>(cepstrum), linefmt<span class="op">=</span><span class="st">'k'</span>, markerfmt<span class="op">=</span><span class="st">'k'</span>, basefmt<span class="op">=</span><span class="st">'k'</span>)</span>
+<span id="cb23-32"><a href="#cb23-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-33"><a href="#cb23-33" aria-hidden="true" tabindex="-1"></a>ax2.text(<span class="dv">30</span>, <span class="dv">30</span>, <span class="st">'Harmonics'</span>, color <span class="op">=</span> <span class="st">'k'</span>, ha <span class="op">=</span> <span class="st">'center'</span>, va <span class="op">=</span> <span class="st">'bottom'</span>, <span class="op">**</span>title_font)</span>
+<span id="cb23-34"><a href="#cb23-34" aria-hidden="true" tabindex="-1"></a>ax2.text(<span class="dv">12</span>, <span class="dv">30</span>, <span class="st">'$X[k]</span><span class="er">\</span><span class="st">propto 1/k $'</span>, color <span class="op">=</span> <span class="st">'C1'</span>, ha <span class="op">=</span> <span class="st">'center'</span>, va <span class="op">=</span> <span class="st">'bottom'</span>, <span class="op">**</span>title_font, rotation <span class="op">=</span> <span class="op">-</span><span class="dv">70</span>)</span>
+<span id="cb23-35"><a href="#cb23-35" aria-hidden="true" tabindex="-1"></a>ax3.text(<span class="dv">1</span> <span class="op">/</span> (omega0 <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> np.pi)), <span class="dv">135</span>, <span class="st">'4 Hz'</span>, color <span class="op">=</span> <span class="st">'k'</span>, ha <span class="op">=</span> <span class="st">'center'</span>, va <span class="op">=</span> <span class="st">'center'</span>, <span class="op">**</span>title_font)</span>
+<span id="cb23-36"><a href="#cb23-36" aria-hidden="true" tabindex="-1"></a>ax3.set_ylim(<span class="op">-</span><span class="fl">0.5</span>, <span class="dv">150</span>)</span>
+<span id="cb23-37"><a href="#cb23-37" aria-hidden="true" tabindex="-1"></a><span class="co"># ax3.set_yscale('log')</span></span>
+<span id="cb23-38"><a href="#cb23-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-39"><a href="#cb23-39" aria-hidden="true" tabindex="-1"></a>ax1.set_title(<span class="st">'Signal'</span>, <span class="op">**</span>title_font)</span>
+<span id="cb23-40"><a href="#cb23-40" aria-hidden="true" tabindex="-1"></a>ax2.set_title(<span class="st">'FFT Magnitude'</span>, <span class="op">**</span>title_font)</span>
+<span id="cb23-41"><a href="#cb23-41" aria-hidden="true" tabindex="-1"></a>ax3.set_title(<span class="st">'Cepstrum'</span>, <span class="op">**</span>title_font)</span>
+<span id="cb23-42"><a href="#cb23-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-43"><a href="#cb23-43" aria-hidden="true" tabindex="-1"></a>ax1.set_xlabel(<span class="st">'Time [s]'</span>)</span>
+<span id="cb23-44"><a href="#cb23-44" aria-hidden="true" tabindex="-1"></a>ax2.set_xlabel(<span class="st">'Frequency [Hz]'</span>)</span>
+<span id="cb23-45"><a href="#cb23-45" aria-hidden="true" tabindex="-1"></a>ax3.set_xlabel(<span class="st">'Quefrency [s]'</span>)</span>
+<span id="cb23-46"><a href="#cb23-46" aria-hidden="true" tabindex="-1"></a>ax1.set_ylabel(<span class="st">'Intensity [Arb]'</span>)</span>
+<span id="cb23-47"><a href="#cb23-47" aria-hidden="true" tabindex="-1"></a>ax2.set_ylabel(<span class="st">'Magnitude [Arb]'</span>)</span>
+<span id="cb23-48"><a href="#cb23-48" aria-hidden="true" tabindex="-1"></a>ax3.set_ylabel(<span class="st">'Intensity [Arb]'</span>)</span>
+<span id="cb23-49"><a href="#cb23-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-50"><a href="#cb23-50" aria-hidden="true" tabindex="-1"></a>ax2.set_ylim(<span class="op">-</span><span class="dv">5</span>, <span class="dv">90</span>)</span>
+<span id="cb23-51"><a href="#cb23-51" aria-hidden="true" tabindex="-1"></a>ax2.set_xlim(<span class="op">-</span><span class="dv">2</span>, <span class="dv">60</span>)</span>
+<span id="cb23-52"><a href="#cb23-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-53"><a href="#cb23-53" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb23-54"><a href="#cb23-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-55"><a href="#cb23-55" aria-hidden="true" tabindex="-1"></a>plt.savefig(save_path <span class="op">+</span> <span class="st">'figure_cepstrum'</span> <span class="op">+</span> <span class="st">'.png'</span>,bbox_inches<span class="op">=</span><span class="st">'tight'</span>,dpi<span class="op">=</span><span class="dv">300</span>)</span>
+<span id="cb23-56"><a href="#cb23-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-57"><a href="#cb23-57" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -1433,19 +1499,19 @@ Y(f) &amp;= X(f) + \alpha X(f) e^{j2\pi f \tau}=X(f)(1+\alpha e^{j2\pi f \tau})\
 \end{align*}
 </span> Therefore, the echoes introduce the periodic structure in <span class="math inline">\mathrm{log}(|Y(f)|^2)</span>. When parameter <span class="math inline">\alpha</span> is small enough, the periodic structure has a perfect sinuous waveform. Interestingly, the periodic sawtooth waves we introduced first can actually be interpreted as an initial signal accompanied with its three non-decayed echoes. That’s the reason cepstral analysis works.</p>
 <p>However, it doesn’t mean that the cepstral analysis only work for the signals composited with echoes. Another common application of cepstral analysis is the <a href="https://ieeexplore.ieee.org/document/859069">voice recognition</a>. The principle behind is that the both the musical instrument and vocal fold has an eigen frequency thus the power of the voice naturally concentrate near the fundamental and harmonics.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co">''' Python Implication of Cepstrum '''</span></span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>freq <span class="op">=</span> np.fft.rfftfreq(sig.size, dt)</span>
-<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>coef <span class="op">=</span> np.fft.rfft(sig)</span>
-<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>log_abs_coef <span class="op">=</span> np.log(np.<span class="bu">abs</span>(coef))</span>
-<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Optional, Remove DC component for cepstrum calculation</span></span>
-<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>log_abs_coef <span class="op">-=</span> np.mean(log_abs_coef)</span>
-<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>cepstrum <span class="op">=</span> np.fft.rfft(log_abs_coef)</span>
-<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> freq[<span class="dv">1</span>] <span class="op">-</span> freq[<span class="dv">0</span>]</span>
-<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>quefrency <span class="op">=</span> np.fft.rfftfreq(log_abs_coef.size, df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co">''' Python Implication of Cepstrum '''</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>freq <span class="op">=</span> np.fft.rfftfreq(sig.size, dt)</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>coef <span class="op">=</span> np.fft.rfft(sig)</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>log_abs_coef <span class="op">=</span> np.log(np.<span class="bu">abs</span>(coef))</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Optional, Remove DC component for cepstrum calculation</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>log_abs_coef <span class="op">-=</span> np.mean(log_abs_coef)</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>cepstrum <span class="op">=</span> np.fft.rfft(log_abs_coef)</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> freq[<span class="dv">1</span>] <span class="op">-</span> freq[<span class="dv">0</span>]</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>quefrency <span class="op">=</span> np.fft.rfftfreq(log_abs_coef.size, df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="worked-example-gear-box-fault-detection" class="level3">
 <h3 class="anchored" data-anchor-id="worked-example-gear-box-fault-detection">Worked Example: Gear-Box Fault Detection</h3>
 <p>A textbook industrial application of cepstral analysis is <strong>gear-mesh diagnostics</strong>. A healthy gear-box vibration spectrum is dominated by the <em>gear-mesh frequency</em> <span class="math inline">f_m = N_t f_r</span> (number of teeth <span class="math inline">\times</span> shaft rotation frequency) and its harmonics. A localized fault — a chipped tooth, say — modulates the mesh signal at the <em>shaft-rotation frequency</em> <span class="math inline">f_r</span>, introducing a family of side-bands <span class="math inline">f_m \pm k f_r</span> around every mesh harmonic.</p>
@@ -1460,36 +1526,36 @@ Y(f) &amp;= X(f) + \alpha X(f) e^{j2\pi f \tau}=X(f)(1+\alpha e^{j2\pi f \tau})\
 <p>Panel (b) shows the Welch PSD around <span class="math inline">f_m</span>: the broken-tooth spectrum has a higher sideband floor at <span class="math inline">f_m \pm f_r = 870/930\,\mathrm{Hz}</span>, but the difference is subtle. Panel (c) shows the <strong>envelope cepstrum</strong> — band-pass filtered around <span class="math inline">f_m</span>, Hilbert envelope, then real cepstrum — which collapses all sidebands into a single rahmonic peak near <span class="math inline">\tau_r = 33.3\,\mathrm{ms}</span>, roughly <span class="math inline">10\times</span> stronger in the broken-tooth case.</p>
 <!-- fig-tabset:figure_cepstrum_gearbox.png -->
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-9-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-9-1" role="tab" aria-controls="tabset-9-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-9-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-9-2" role="tab" aria-controls="tabset-9-2" aria-selected="false" href="">Code</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-10-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-10-1" role="tab" aria-controls="tabset-10-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-10-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-10-2" role="tab" aria-controls="tabset-10-2" aria-selected="false" href="">Code</a></li></ul>
 <div class="tab-content">
-<div id="tabset-9-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-9-1-tab">
+<div id="tabset-10-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-10-1-tab">
 <p><img src="Figure/figure_cepstrum_gearbox.png" width="100%"></p>
 </div>
-<div id="tabset-9-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-9-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># SpectraQuest Machinery Fault Simulator – 50 % load, 30 Hz shaft speed</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Data: NREL / OpenEI  https://data.openei.org/files/623/gearboxdata.zip</span></span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>_data_path <span class="op">=</span> save_path.replace(<span class="st">'Figure/'</span>, <span class="st">'Data/'</span>)</span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>data     <span class="op">=</span> np.load(_data_path <span class="op">+</span> <span class="st">'gearbox_spectraquest.npz'</span>)</span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>xh, xb   <span class="op">=</span> data[<span class="st">'healthy'</span>].astype(<span class="bu">float</span>), data[<span class="st">'broken'</span>].astype(<span class="bu">float</span>)</span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>fs_gear  <span class="op">=</span> <span class="bu">float</span>(data[<span class="st">'fs'</span>])   <span class="co"># 66 667 Hz</span></span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>shaft_hz <span class="op">=</span> <span class="fl">30.0</span>                 <span class="co"># shaft rotation frequency</span></span>
-<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>gmf_hz   <span class="op">=</span> <span class="fl">900.0</span>                <span class="co"># gear-mesh freq = 30 teeth × 30 Hz</span></span>
-<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Band-pass around GMF, then Hilbert envelope, then real cepstrum</span></span>
-<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.signal <span class="im">import</span> butter, filtfilt, hilbert, welch <span class="im">as</span> sp_welch</span>
-<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>b_bp, a_bp <span class="op">=</span> butter(<span class="dv">4</span>, [(gmf_hz <span class="op">-</span> <span class="dv">200</span>) <span class="op">/</span> (fs_gear <span class="op">/</span> <span class="dv">2</span>),</span>
-<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>                         (gmf_hz <span class="op">+</span> <span class="dv">200</span>) <span class="op">/</span> (fs_gear <span class="op">/</span> <span class="dv">2</span>)], btype<span class="op">=</span><span class="st">'band'</span>)</span>
-<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>env_h <span class="op">=</span> np.<span class="bu">abs</span>(hilbert(filtfilt(b_bp, a_bp, xh)))</span>
-<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>env_b <span class="op">=</span> np.<span class="bu">abs</span>(hilbert(filtfilt(b_bp, a_bp, xb)))</span>
-<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _rceps(x):</span>
-<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>    lX <span class="op">=</span> np.log(np.<span class="bu">abs</span>(np.fft.rfft(x)) <span class="op">+</span> <span class="fl">1e-12</span>)</span>
-<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a>    lX <span class="op">-=</span> lX.mean()</span>
-<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.fft.irfft(lX, n<span class="op">=</span><span class="bu">len</span>(x))</span>
-<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-23"><a href="#cb26-23" aria-hidden="true" tabindex="-1"></a>ch, cb <span class="op">=</span> _rceps(env_h), _rceps(env_b)</span>
-<span id="cb26-24"><a href="#cb26-24" aria-hidden="true" tabindex="-1"></a>q_ms   <span class="op">=</span> np.arange(<span class="bu">len</span>(ch)) <span class="op">/</span> fs_gear <span class="op">*</span> <span class="dv">1000</span>   <span class="co"># quefrency in ms</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tabset-10-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-10-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># SpectraQuest Machinery Fault Simulator – 50 % load, 30 Hz shaft speed</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Data: NREL / OpenEI  https://data.openei.org/files/623/gearboxdata.zip</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>_data_path <span class="op">=</span> save_path.replace(<span class="st">'Figure/'</span>, <span class="st">'Data/'</span>)</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>data     <span class="op">=</span> np.load(_data_path <span class="op">+</span> <span class="st">'gearbox_spectraquest.npz'</span>)</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>xh, xb   <span class="op">=</span> data[<span class="st">'healthy'</span>].astype(<span class="bu">float</span>), data[<span class="st">'broken'</span>].astype(<span class="bu">float</span>)</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>fs_gear  <span class="op">=</span> <span class="bu">float</span>(data[<span class="st">'fs'</span>])   <span class="co"># 66 667 Hz</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>shaft_hz <span class="op">=</span> <span class="fl">30.0</span>                 <span class="co"># shaft rotation frequency</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>gmf_hz   <span class="op">=</span> <span class="fl">900.0</span>                <span class="co"># gear-mesh freq = 30 teeth × 30 Hz</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Band-pass around GMF, then Hilbert envelope, then real cepstrum</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.signal <span class="im">import</span> butter, filtfilt, hilbert, welch <span class="im">as</span> sp_welch</span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>b_bp, a_bp <span class="op">=</span> butter(<span class="dv">4</span>, [(gmf_hz <span class="op">-</span> <span class="dv">200</span>) <span class="op">/</span> (fs_gear <span class="op">/</span> <span class="dv">2</span>),</span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>                         (gmf_hz <span class="op">+</span> <span class="dv">200</span>) <span class="op">/</span> (fs_gear <span class="op">/</span> <span class="dv">2</span>)], btype<span class="op">=</span><span class="st">'band'</span>)</span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>env_h <span class="op">=</span> np.<span class="bu">abs</span>(hilbert(filtfilt(b_bp, a_bp, xh)))</span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>env_b <span class="op">=</span> np.<span class="bu">abs</span>(hilbert(filtfilt(b_bp, a_bp, xb)))</span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _rceps(x):</span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a>    lX <span class="op">=</span> np.log(np.<span class="bu">abs</span>(np.fft.rfft(x)) <span class="op">+</span> <span class="fl">1e-12</span>)</span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a>    lX <span class="op">-=</span> lX.mean()</span>
+<span id="cb27-21"><a href="#cb27-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.fft.irfft(lX, n<span class="op">=</span><span class="bu">len</span>(x))</span>
+<span id="cb27-22"><a href="#cb27-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-23"><a href="#cb27-23" aria-hidden="true" tabindex="-1"></a>ch, cb <span class="op">=</span> _rceps(env_h), _rceps(env_b)</span>
+<span id="cb27-24"><a href="#cb27-24" aria-hidden="true" tabindex="-1"></a>q_ms   <span class="op">=</span> np.arange(<span class="bu">len</span>(ch)) <span class="op">/</span> fs_gear <span class="op">*</span> <span class="dv">1000</span>   <span class="co"># quefrency in ms</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -2088,8 +2154,7 @@ document.addEventListener("dblclick", function (e) {
 </script>
 <!-- Click-to-zoom lightbox for all content images.
      Wheel / pinch / double-click to zoom, drag to pan, Esc to close.
-     For figure_*.png a "view code" button lazy-loads js/figure_code_map.js
-     (~200 KB, only on first use) and shows the generating notebook cell. -->
+     On first zoom, load js/figure_code_map.js and offer code for mapped figures. -->
 <script>
 (function () {
   "use strict";
@@ -2115,7 +2180,7 @@ document.addEventListener("dblclick", function (e) {
     var s = document.createElement("script");
     s.src = SITE_ROOT + "js/figure_code_map.js";
     s.onload = s.onerror = function () {
-      mapState = 2;
+      mapState = window.__figureCodeMap ? 2 : 0;
       mapCbs.forEach(function (f) { f(); });
       mapCbs = [];
     };
@@ -2128,6 +2193,7 @@ document.addEventListener("dblclick", function (e) {
 
   /* ---------- overlay ---------- */
   var overlay, stage, pic, caption, codeBtn, copyBtn, codePanel, codeSrc, codeBody;
+  var opener;
   var scale = 1, tx = 0, ty = 0, fitW = 0, fitH = 0;
   var pointers = new Map(), pinchDist = 0;
   // pointer capture retargets the post-drag click to the stage; this flag
@@ -2138,6 +2204,9 @@ document.addEventListener("dblclick", function (e) {
     if (overlay) return;
     overlay = document.createElement("div");
     overlay.className = "lb-overlay hidden";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Figure viewer");
     overlay.innerHTML =
       '<div class="lb-toolbar">' +
       '<span class="lb-caption"></span>' +
@@ -2166,7 +2235,14 @@ document.addEventListener("dblclick", function (e) {
       if (e.target === stage) close();               // click beside the image
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !overlay.classList.contains("hidden")) close();
+      if (overlay.classList.contains("hidden")) return;
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        var buttons = Array.from(overlay.querySelectorAll("button")).filter(b => b.offsetWidth);
+        var next = buttons.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
+        buttons[(next + buttons.length) % buttons.length].focus();
+        e.preventDefault();
+      }
     });
 
     stage.addEventListener("wheel", onWheel, { passive: false });
@@ -2293,38 +2369,38 @@ document.addEventListener("dblclick", function (e) {
       codeBtn.innerHTML = "&lt;/&gt; view code";
       return;
     }
-    var name = basename(pic.src);
-    loadMap(function () {
-      var entry = (window.__figureCodeMap || {})[name];
-      if (entry) {
-        codeSrc.textContent = entry.notebook + " · cell " + entry.cell;
-        codeBody.textContent = entry.code;
-        copyBtn.style.display = "";
-      } else {
-        codeSrc.textContent = "no source recorded";
-        codeBody.textContent = "# No generating code found for this figure.";
-        copyBtn.style.display = "none";
-      }
-      codePanel.classList.remove("hidden");
-      codeBtn.innerHTML = "↩ back to image";
-    });
+    var entry = window.__figureCodeMap[basename(pic.src)];
+    codeSrc.textContent = entry.source || entry.notebook + " · cell " + entry.cell;
+    codeBody.textContent = entry.code;
+    copyBtn.style.display = "";
+    codePanel.classList.remove("hidden");
+    codePanel.scrollTop = 0;
+    codeBtn.innerHTML = "↩ back to image";
   }
 
   /* ---------- open / close ---------- */
   function open(img) {
     build();
+    opener = img;
     codePanel.classList.add("hidden");
     copyBtn.style.display = "none";
     codeBtn.innerHTML = "&lt;/&gt; view code";
     suppressClose = false;
     var name = basename(img.currentSrc || img.src);
-    codeBtn.style.display = /^figure_.+\.(png|jpe?g|gif|svg)$/i.test(name) ? "" : "none";
+    codeBtn.style.display = "none";
+    loadMap(function () {
+      if (opener === img && (window.__figureCodeMap || {})[name]) {
+        codeBtn.style.display = "";
+      }
+    });
     caption.textContent = img.getAttribute("alt") || name;
+    pic.alt = caption.textContent;
     pointers.clear();
     pic.style.transform = "";
     pic.src = img.currentSrc || img.src;
     overlay.classList.remove("hidden");
     document.documentElement.style.overflow = "hidden";
+    overlay.querySelector(".lb-close").focus();
     if (pic.complete && pic.naturalWidth) fit();
     else pic.onload = fit;
   }
@@ -2332,7 +2408,9 @@ document.addEventListener("dblclick", function (e) {
   function close() {
     overlay.classList.add("hidden");
     document.documentElement.style.overflow = "";
-    pic.src = "";
+    pic.removeAttribute("src");
+    opener.focus({preventScroll: true});
+    opener = null;
   }
 
   /* ---------- attach to content images ---------- */
@@ -2341,6 +2419,15 @@ document.addEventListener("dblclick", function (e) {
       if (img.closest("a") || img.closest("nav") || img.closest(".hero")) return;
       if (img.classList.contains("no-zoom")) return;
       img.classList.add("lb-zoomable");
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-label", "Zoom " + (img.alt || basename(img.src)));
+      img.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open(img);
+        }
+      });
       img.addEventListener("click", function (e) {
         e.preventDefault();
         open(img);

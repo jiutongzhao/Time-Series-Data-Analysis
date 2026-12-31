@@ -402,6 +402,18 @@ document.addEventListener('DOMContentLoaded', function () {
   </div>
 </li>
         <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./chap9.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Usage Examples</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./chap10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Spectral Transforms</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
  <span class="menu-text">Reference</span>
   </li>
         <li class="sidebar-item">
@@ -434,8 +446,11 @@ document.addEventListener('DOMContentLoaded', function () {
   <ul>
   <li><a href="#preface" id="toc-preface" class="nav-link active" data-scroll-target="#preface">Preface</a>
   <ul class="collapse">
-  <li><a href="#what-is-spectral-analysis" id="toc-what-is-spectral-analysis" class="nav-link" data-scroll-target="#what-is-spectral-analysis">What is spectral analysis?</a></li>
-  <li><a href="#why-writing-this-document" id="toc-why-writing-this-document" class="nav-link" data-scroll-target="#why-writing-this-document">Why writing this document?</a></li>
+  <li><a href="#what-is-spectral-analysis" id="toc-what-is-spectral-analysis" class="nav-link" data-scroll-target="#what-is-spectral-analysis">What is spectral analysis?</a>
+  <ul class="collapse">
+  <li><a href="#hear-the-frequency" id="toc-hear-the-frequency" class="nav-link" data-scroll-target="#hear-the-frequency">Hear the frequency</a></li>
+  </ul></li>
+  <li><a href="#why-this-guide" id="toc-why-this-guide" class="nav-link" data-scroll-target="#why-this-guide">Why this guide?</a></li>
   <li><a href="#what-can-you-get-from-this-document" id="toc-what-can-you-get-from-this-document" class="nav-link" data-scroll-target="#what-can-you-get-from-this-document">What can you get from this document?</a></li>
   </ul></li>
   </ul>
@@ -459,32 +474,95 @@ document.addEventListener('DOMContentLoaded', function () {
 <center>
 <i>&nbsp; View of a signal in the time and frequency domain. [https://www.nti-audio.com/en/support/know-how/fast-fourier-transform-fft]</i>
 </center>
-<p>Actually, our ears and brains do spectral analysis every seconds. So, the frequency spectrum is something that we are actually feel, instead of a pure mathematical concept. Watching the following video, you are going to see and hear how a fast variated periodic signal be sensed as a tone.</p>
+<p>The ear separates a sound into frequency components. A pure tone lets us explore the connection between the spacing of peaks in a waveform and the pitch we hear.</p>
 <p align="center">
 <img src="Figure/figure_hearing_mechanism.jpg" width="100%">
 </p>
 <center>
 <i> [Adopt from https://www.entlecture.com/physiology-of-hearing/]</i>
 </center>
-<!-- TODO: drop sound_frequency.mp4 into Data/ before re-rendering. -->
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+<section id="hear-the-frequency" class="level3">
+<h3 class="anchored" data-anchor-id="hear-the-frequency">Hear the frequency</h3>
+<p>Start with the volume low. At <strong>200 Hz</strong>, two cycles fit in the 10 ms window below. Move the slider to <strong>400 Hz</strong> and count them again. The period halves and the pitch rises by an octave. Press Play to hear the selected frequency, then try moving the slider while it sounds.</p>
+<div class="tone-demo">
+  <div class="tone-controls">
+    <label for="tone-hz">Frequency</label>
+    <output for="tone-hz" id="tone-value"></output>
+  </div>
+  <input id="tone-hz" type="range" min="100" max="1000" step="10" value="200">
+  <svg viewbox="0 0 600 126" role="img" aria-label="Sine wave over ten milliseconds">
+    <path d="M0 63H600 M150 4V122 M300 4V122 M450 4V122" stroke="var(--rule)"></path>
+    <path id="tone-wave" fill="none" stroke="currentColor" stroke-width="2.5"></path>
+  </svg>
+  <div class="tone-controls"><span>0 ms</span><span>5 ms</span><span>10 ms</span></div>
+  <div class="tone-controls">
+    <button class="btn btn-primary" type="button" id="tone-play">Play for 3 s</button>
+    <span id="tone-period"></span>
+  </div>
+  <div role="status" id="tone-status"></div>
 </div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The companion video <code>sound_frequency.mp4</code> is not yet committed to the repo. Add it to <code>Data/</code> and the embed below will appear.</p>
-</div>
-</div>
-<!-- <video src="Data/sound_frequency.mp4" width="100%" controls></video> -->
-<p>`</p>
+<script>
+(() => {
+  const slider = document.getElementById('tone-hz');
+  const button = document.getElementById('tone-play');
+  const status = document.getElementById('tone-status');
+  let context, oscillator;
+  function draw() {
+    const hz = slider.valueAsNumber;
+    slider.setAttribute('aria-valuetext', hz + ' Hz');
+    document.getElementById('tone-value').value = hz + ' Hz';
+    document.getElementById('tone-period').textContent = 'Period ' + (1000 / hz).toFixed(2) + ' ms';
+    const points = Array.from({length: 601}, (_, x) =>
+      x + ',' + (63 - 53 * Math.sin(2 * Math.PI * hz * x / 60000)).toFixed(2));
+    document.getElementById('tone-wave').setAttribute('d', 'M' + points.join('L'));
+    if (oscillator) oscillator.frequency.setTargetAtTime(hz, context.currentTime, 0.01);
+  }
+  function stop() {
+    if (oscillator) oscillator.stop();
+  }
+  slider.addEventListener('input', draw);
+  button.addEventListener('click', async () => {
+    if (oscillator) return stop();
+    button.disabled = true;
+    try {
+      context ??= new AudioContext();
+      await context.resume();
+      if (document.hidden) return;
+      const gain = context.createGain();
+      const now = context.currentTime;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.03);
+      gain.gain.setValueAtTime(0.045, now + 2.95);
+      gain.gain.linearRampToValueAtTime(0, now + 3);
+      oscillator = context.createOscillator();
+      oscillator.frequency.value = slider.valueAsNumber;
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.onended = () => {
+        oscillator.disconnect();
+        gain.disconnect();
+        oscillator = null;
+        button.textContent = 'Play for 3 s';
+      };
+      oscillator.start(now);
+      oscillator.stop(now + 3);
+      button.textContent = 'Stop';
+      status.textContent = '';
+    } catch {
+      oscillator = null;
+      status.textContent = 'Audio unavailable. You can still adjust the waveform.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  draw();
+})();
+</script>
+
 </section>
-<section id="why-writing-this-document" class="level2">
-<h2 class="anchored" data-anchor-id="why-writing-this-document">Why writing this document?</h2>
+</section>
+<section id="why-this-guide" class="level2">
+<h2 class="anchored" data-anchor-id="why-this-guide">Why this guide?</h2>
 <p>This document serves as a practical guide to spectral analysis, driven by two key observations:</p>
 <ul>
 <li><p><strong><u>The Utility of Spectral Analysis</u></strong>: Signals are omnipresent in daily life: they can be seen, heard, or felt, like a whistling sound. While the variations in a signal might be intuitively perceived, precisely describing them can be challenging. Even when a raw time series hints at waveform and frequency, deeper aspects such as harmonics often remain elusive. Processing such signals is fundamental across diverse fields, including physics, engineering, and data science. Through effective spectral analysis, crucial information, like the chirping signature of a bird’s song, can be readily extracted.</p></li>
@@ -1134,8 +1212,7 @@ document.addEventListener("dblclick", function (e) {
 </script>
 <!-- Click-to-zoom lightbox for all content images.
      Wheel / pinch / double-click to zoom, drag to pan, Esc to close.
-     For figure_*.png a "view code" button lazy-loads js/figure_code_map.js
-     (~200 KB, only on first use) and shows the generating notebook cell. -->
+     On first zoom, load js/figure_code_map.js and offer code for mapped figures. -->
 <script>
 (function () {
   "use strict";
@@ -1161,7 +1238,7 @@ document.addEventListener("dblclick", function (e) {
     var s = document.createElement("script");
     s.src = SITE_ROOT + "js/figure_code_map.js";
     s.onload = s.onerror = function () {
-      mapState = 2;
+      mapState = window.__figureCodeMap ? 2 : 0;
       mapCbs.forEach(function (f) { f(); });
       mapCbs = [];
     };
@@ -1174,6 +1251,7 @@ document.addEventListener("dblclick", function (e) {
 
   /* ---------- overlay ---------- */
   var overlay, stage, pic, caption, codeBtn, copyBtn, codePanel, codeSrc, codeBody;
+  var opener;
   var scale = 1, tx = 0, ty = 0, fitW = 0, fitH = 0;
   var pointers = new Map(), pinchDist = 0;
   // pointer capture retargets the post-drag click to the stage; this flag
@@ -1184,6 +1262,9 @@ document.addEventListener("dblclick", function (e) {
     if (overlay) return;
     overlay = document.createElement("div");
     overlay.className = "lb-overlay hidden";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Figure viewer");
     overlay.innerHTML =
       '<div class="lb-toolbar">' +
       '<span class="lb-caption"></span>' +
@@ -1212,7 +1293,14 @@ document.addEventListener("dblclick", function (e) {
       if (e.target === stage) close();               // click beside the image
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !overlay.classList.contains("hidden")) close();
+      if (overlay.classList.contains("hidden")) return;
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        var buttons = Array.from(overlay.querySelectorAll("button")).filter(b => b.offsetWidth);
+        var next = buttons.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
+        buttons[(next + buttons.length) % buttons.length].focus();
+        e.preventDefault();
+      }
     });
 
     stage.addEventListener("wheel", onWheel, { passive: false });
@@ -1339,38 +1427,38 @@ document.addEventListener("dblclick", function (e) {
       codeBtn.innerHTML = "&lt;/&gt; view code";
       return;
     }
-    var name = basename(pic.src);
-    loadMap(function () {
-      var entry = (window.__figureCodeMap || {})[name];
-      if (entry) {
-        codeSrc.textContent = entry.notebook + " · cell " + entry.cell;
-        codeBody.textContent = entry.code;
-        copyBtn.style.display = "";
-      } else {
-        codeSrc.textContent = "no source recorded";
-        codeBody.textContent = "# No generating code found for this figure.";
-        copyBtn.style.display = "none";
-      }
-      codePanel.classList.remove("hidden");
-      codeBtn.innerHTML = "↩ back to image";
-    });
+    var entry = window.__figureCodeMap[basename(pic.src)];
+    codeSrc.textContent = entry.source || entry.notebook + " · cell " + entry.cell;
+    codeBody.textContent = entry.code;
+    copyBtn.style.display = "";
+    codePanel.classList.remove("hidden");
+    codePanel.scrollTop = 0;
+    codeBtn.innerHTML = "↩ back to image";
   }
 
   /* ---------- open / close ---------- */
   function open(img) {
     build();
+    opener = img;
     codePanel.classList.add("hidden");
     copyBtn.style.display = "none";
     codeBtn.innerHTML = "&lt;/&gt; view code";
     suppressClose = false;
     var name = basename(img.currentSrc || img.src);
-    codeBtn.style.display = /^figure_.+\.(png|jpe?g|gif|svg)$/i.test(name) ? "" : "none";
+    codeBtn.style.display = "none";
+    loadMap(function () {
+      if (opener === img && (window.__figureCodeMap || {})[name]) {
+        codeBtn.style.display = "";
+      }
+    });
     caption.textContent = img.getAttribute("alt") || name;
+    pic.alt = caption.textContent;
     pointers.clear();
     pic.style.transform = "";
     pic.src = img.currentSrc || img.src;
     overlay.classList.remove("hidden");
     document.documentElement.style.overflow = "hidden";
+    overlay.querySelector(".lb-close").focus();
     if (pic.complete && pic.naturalWidth) fit();
     else pic.onload = fit;
   }
@@ -1378,7 +1466,9 @@ document.addEventListener("dblclick", function (e) {
   function close() {
     overlay.classList.add("hidden");
     document.documentElement.style.overflow = "";
-    pic.src = "";
+    pic.removeAttribute("src");
+    opener.focus({preventScroll: true});
+    opener = null;
   }
 
   /* ---------- attach to content images ---------- */
@@ -1387,6 +1477,15 @@ document.addEventListener("dblclick", function (e) {
       if (img.closest("a") || img.closest("nav") || img.closest(".hero")) return;
       if (img.classList.contains("no-zoom")) return;
       img.classList.add("lb-zoomable");
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-label", "Zoom " + (img.alt || basename(img.src)));
+      img.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open(img);
+        }
+      });
       img.addEventListener("click", function (e) {
         e.preventDefault();
         open(img);

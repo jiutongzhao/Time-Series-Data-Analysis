@@ -3,7 +3,7 @@
 <a class="gallery-back" href="../gallery.qmd">← Back to Gallery</a>
 
 **Topic:** The matched filter as a detection engine — how a receiver finds a signal whose power is one hundred times weaker than the noise, by correlating against a known code.
-**Chapter:** [6 — Signal Processing](../chap6.qmd)
+**Chapter:** [6 — Signal Processing](../chap6.qmd#matched-filter)
 
 ---
 
@@ -92,4 +92,7 @@ The same principle, scaled up, runs NASA's **Deep Space Network**: an uplink pse
 
 ---
 
-*See [Chapter 6](../chap6.qmd) for the matched filter — the SNR-optimal derivation, processing gain, and whitening for colored noise.*
+*See [Chapter 6](../chap6.qmd#matched-filter) for the matched filter — the SNR-optimal derivation, processing gain, and whitening for colored noise.*
+
+
+[Try the same delay–Doppler search on simulated deep-space and low-orbit links](space_links.qmd).

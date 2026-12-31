@@ -3,7 +3,7 @@
 <a class="gallery-back" href="../gallery.qmd">← Back to Gallery</a>
 
 **Topic:** Window functions — controlling the trade-off between frequency resolution and spectral leakage.
-**Chapter:** [4 — More about FFT](../chap4.qmd)
+**Chapter:** [2 — Frequency Domain](../chap2.qmd)
 
 ---
 
@@ -26,7 +26,7 @@ Key window metrics:
 | Rectangular | $2/N$ | $−13$ dB | Transients, well-separated tones |
 | Hann | $4/N$ | $−31$ dB | General purpose |
 | Blackman | $6/N$ | $−57$ dB | Weak tones near strong ones |
-| Kaiser ($\beta=8$) | $\sim 5/N$ | $−80$ dB | Adjustable sidelobe control |
+| Kaiser ($\beta=8$) | $\sim 5/N$ | $−59$ dB | Adjustable sidelobe control |
 
 ## Code
 
@@ -36,7 +36,7 @@ import matplotlib.pyplot as plt
 
 N = 1024
 fs = 1.0
-f_tone = 0.21 + 0.5 / N   # deliberately off-grid
+f_tone = 215.5 / N   # deliberately off-grid
 
 t = np.arange(N)
 x = np.cos(2 * np.pi * f_tone * t)
@@ -48,30 +48,30 @@ windows = {
     'Kaiser β=8':  np.kaiser(N, beta=8),
 }
 
-fig, ax = plt.subplots(figsize=(9, 5))
+fig, ax = plt.subplots(figsize=(8, 5), layout="constrained")
 
 for name, w in windows.items():
     X = np.fft.rfft(x * w, n=N * 8)   # zero-pad for interpolation
     freqs = np.fft.rfftfreq(N * 8, d=1.0 / fs)
-    power_dB = 20 * np.log10(np.abs(X) / N + 1e-15)
-    ax.plot(freqs, power_dB, lw=0.9, label=name)
+    amplitude = 2 * np.abs(X) / w.sum()  # correct for each window's gain
+    ax.plot((freqs - f_tone) * N, 20 * np.log10(amplitude + 1e-15), label=name)
 
-ax.set_xlim(0, 0.5)
-ax.set_ylim(-120, 5)
-ax.set_xlabel('Normalised frequency (cycles/sample)')
-ax.set_ylabel('Power (dB)')
-ax.legend()
-plt.tight_layout()
+ax.set(xlim=(-12, 12), ylim=(-100, 5), xlabel='Offset from tone (DFT bins)',
+       ylabel='Relative amplitude (dB)')
+ax.grid(alpha=0.2)
+ax.legend(loc='lower left')
+fig.savefig('Figure/figure_window_comparison.png', dpi=180)
+plt.show()
 ```
 
 ## Result
 
 <div class="gallery-result">
-![Spectral leakage comparison: rectangular, Hann, Blackman, and Kaiser windows](../Figure/figure_dft_spectral_leakage_window.png)
+![Spectral leakage comparison: rectangular, Hann, Blackman, and Kaiser windows](../Figure/figure_window_comparison.png)
 </div>
 
-The rectangular window keeps the main lobe narrow but sidelobes reach only −13 dB. The Blackman window suppresses sidelobes to below −57 dB, making it possible to detect a tone 1000× weaker sitting just a few bins away from a strong one.
+The rectangular window keeps the main lobe narrow but sidelobes reach only −13 dB. The Blackman window brings the highest sidelobe down to about −58 dB. Its first null is three bins from the centre, so a weak tone inside that wider main lobe may still be difficult to detect.
 
 ---
 
-*See [Chapter 4](../chap4.qmd) for zero-padding, window design criteria, and the scalloping-loss correction.*
+*See [Chapter 2](../chap2.qmd) for windowing and amplitude corrections.*

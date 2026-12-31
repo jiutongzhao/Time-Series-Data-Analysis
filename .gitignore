@@ -33,3 +33,8 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 *.fits
+
+!Data/mei.csv
+!docs/Data/mei.csv
+
+/.venv/

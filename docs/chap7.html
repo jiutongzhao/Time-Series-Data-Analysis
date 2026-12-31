@@ -480,6 +480,18 @@ window.Quarto = {
   </div>
 </li>
         <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./chap9.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Usage Examples</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./chap10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Spectral Transforms</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
  <span class="menu-text">Reference</span>
   </li>
         <li class="sidebar-item">
@@ -526,6 +538,7 @@ window.Quarto = {
   <li><a href="#dwt-thresholding-for-signal-denoising" id="toc-dwt-thresholding-for-signal-denoising" class="nav-link" data-scroll-target="#dwt-thresholding-for-signal-denoising">DWT Thresholding for Signal Denoising</a></li>
   <li><a href="#dwt-decomposition-for-image-compression" id="toc-dwt-decomposition-for-image-compression" class="nav-link" data-scroll-target="#dwt-decomposition-for-image-compression">DWT Decomposition for Image Compression</a></li>
   </ul></li>
+  <li><a href="#ecg-dwt" id="toc-ecg-dwt" class="nav-link" data-scroll-target="#ecg-dwt">Testing wavelet denoising on a recorded ECG</a></li>
   <li><a href="#wavelet-families-in-pywavelets-continuous-vs.-discrete" id="toc-wavelet-families-in-pywavelets-continuous-vs.-discrete" class="nav-link" data-scroll-target="#wavelet-families-in-pywavelets-continuous-vs.-discrete">Wavelet Families in PyWavelets (Continuous vs.&nbsp;Discrete)</a>
   <ul class="collapse">
   <li><a href="#continuous-wavelets-cwt" id="toc-continuous-wavelets-cwt" class="nav-link" data-scroll-target="#continuous-wavelets-cwt">Continuous Wavelets (CWT)</a></li>
@@ -1426,6 +1439,53 @@ T = \sigma \sqrt{2\ln(N)}
 <p>The numbers above are representative for <code>scipy.datasets.ascent</code> and depend on the chosen image, wavelet, and decomposition level — re-run the snippet to populate them for your own data.</p>
 </section>
 </section>
+<section id="ecg-dwt" class="level2">
+<h2 class="anchored" data-anchor-id="ecg-dwt">Testing wavelet denoising on a recorded ECG</h2>
+<p>Take the first 4096 samples of the <a href="Data/ecg.dat">same ECG</a> used in <a href="./chap2.html#ecg-leakage">Chapter 2</a>. Keep the recording as the reference and add a known disturbance with standard deviation 0.10 mV. We can now ask how accurately a wavelet reconstruction recovers those <em>recorded</em> samples.</p>
+<p>Estimate the noise level from the median absolute deviation of the finest details. Apply the threshold <span class="math inline">\hat\sigma\sqrt{2\log N}</span> to the two finest levels with soft shrinkage, <span class="math inline">d\mapsto\mathrm{sign}(d)\max(|d|-\tau,0)</span>. Leave the slower levels intact.</p>
+<!-- fig-tabset:figure_ecg_dwt.png -->
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-8-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-1" role="tab" aria-controls="tabset-8-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-8-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-2" role="tab" aria-controls="tabset-8-2" aria-selected="false" href="">Code</a></li></ul>
+<div class="tab-content">
+<div id="tabset-8-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-8-1-tab">
+<p><img src="Figure/figure_ecg_dwt.png" alt="Noisy and wavelet-denoised ECG overlaid on the original recording" width="100%"></p>
+</div>
+<div id="tabset-8-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-8-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pywt</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>fs <span class="op">=</span> <span class="dv">360</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>reference <span class="op">=</span> (np.load(<span class="st">'Data/ecg.dat'</span>)[<span class="st">'ecg'</span>][:<span class="dv">4096</span>].astype(<span class="bu">float</span>) <span class="op">-</span> <span class="dv">1024</span>) <span class="op">/</span> <span class="dv">200</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>noisy <span class="op">=</span> reference <span class="op">+</span> np.random.default_rng(<span class="dv">208</span>).normal(<span class="dv">0</span>, <span class="fl">0.10</span>, reference.size)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>coeffs <span class="op">=</span> pywt.wavedec(noisy, <span class="st">'sym5'</span>, level<span class="op">=</span><span class="dv">4</span>)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>finest <span class="op">=</span> coeffs[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>sigma <span class="op">=</span> np.median(<span class="bu">abs</span>(finest <span class="op">-</span> np.median(finest))) <span class="op">/</span> <span class="fl">0.67449</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>threshold <span class="op">=</span> sigma <span class="op">*</span> np.sqrt(<span class="dv">2</span> <span class="op">*</span> np.log(noisy.size))</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep A4, D4 and D3. Shrink only the two finest detail bands.</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>kept <span class="op">=</span> coeffs[:<span class="op">-</span><span class="dv">2</span>] <span class="op">+</span> [pywt.threshold(d, threshold, mode<span class="op">=</span><span class="st">'soft'</span>) <span class="cf">for</span> d <span class="kw">in</span> coeffs[<span class="op">-</span><span class="dv">2</span>:]]</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>estimate <span class="op">=</span> pywt.waverec(kept, <span class="st">'sym5'</span>)[:<span class="bu">len</span>(noisy)]</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rmse(y):</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.sqrt(np.mean((y <span class="op">-</span> reference)<span class="op">**</span><span class="dv">2</span>))</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'RMSE </span><span class="sc">{</span>rmse(noisy)<span class="sc">:.3f}</span><span class="ss"> to </span><span class="sc">{</span>rmse(estimate)<span class="sc">:.3f}</span><span class="ss"> mV, sigma </span><span class="sc">{</span>sigma<span class="sc">:.3f}</span><span class="ss"> mV'</span>)</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> np.arange(noisy.size) <span class="op">/</span> fs</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">4.6</span>), layout<span class="op">=</span><span class="st">'constrained'</span>, sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, y, label, color <span class="kw">in</span> <span class="bu">zip</span>(axes, [noisy, estimate], [<span class="st">'Added noise'</span>, <span class="st">'DWT estimate'</span>],</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>                                [<span class="st">'#8196ad'</span>, <span class="st">'#b64218'</span>]):</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>    ax.plot(t, y, color<span class="op">=</span>color, lw<span class="op">=</span><span class="dv">1</span>, label<span class="op">=</span>label)</span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>    ax.plot(t, reference, color<span class="op">=</span><span class="st">'#123e6c'</span>, lw<span class="op">=</span><span class="dv">1</span>, label<span class="op">=</span><span class="st">'Recorded'</span>)</span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">'ECG (mV)'</span>, xlim<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">2</span>))</span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>    ax.legend(loc<span class="op">=</span><span class="st">'upper right'</span>, frameon<span class="op">=</span><span class="va">False</span>, fontsize<span class="op">=</span><span class="dv">9</span>, ncol<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_xlabel(<span class="st">'Time (s)'</span>)</span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>fig.savefig(<span class="st">'Figure/figure_ecg_dwt.png'</span>, dpi<span class="op">=</span><span class="dv">180</span>)</span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>The RMSE drops from <strong>0.099 to 0.058 mV</strong> across the full excerpt. Inspect the narrow peaks in the first two seconds. A stronger threshold may flatten sharp features even if it suppresses background fluctuations. The experiment measures recovery of the recording, including its original interference. It cannot measure error against the unknown analogue waveform.</p>
+<p><strong>Try it.</strong> Shrink only the finest detail band, then shrink three bands. Compare both the full-record RMSE and the largest pointwise error near a peak.</p>
+</section>
 <section id="wavelet-families-in-pywavelets-continuous-vs.-discrete" class="level2">
 <h2 class="anchored" data-anchor-id="wavelet-families-in-pywavelets-continuous-vs.-discrete">Wavelet Families in PyWavelets (Continuous vs.&nbsp;Discrete)</h2>
 <section id="continuous-wavelets-cwt" class="level3">
@@ -1493,53 +1553,53 @@ T = \sigma \sqrt{2\ln(N)}
 </table>
 <!-- fig-tabset:figure_cwt_family.png -->
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-8-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-1" role="tab" aria-controls="tabset-8-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-8-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-2" role="tab" aria-controls="tabset-8-2" aria-selected="false" href="">Code</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-9-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-9-1" role="tab" aria-controls="tabset-9-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-9-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-9-2" role="tab" aria-controls="tabset-9-2" aria-selected="false" href="">Code</a></li></ul>
 <div class="tab-content">
-<div id="tabset-8-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-8-1-tab">
+<div id="tabset-9-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-9-1-tab">
 <p><img src="Figure/figure_cwt_family.png" width="100%"></p>
 </div>
-<div id="tabset-8-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-8-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>wavlist <span class="op">=</span> [<span class="st">'cgau1'</span>, <span class="st">'cgau5'</span>, <span class="st">'cgau8'</span>, <span class="st">'cmor1.0-1.0'</span>, <span class="st">'cmor3.0-1.0'</span>, <span class="st">'cmor6.0-1.0'</span>, <span class="st">'morl'</span>, <span class="st">'fbsp1.0-1.5-1.0'</span>, <span class="st">'fbsp2.0-1.5-1.0'</span>, <span class="st">'mexh'</span>, <span class="st">'shan1.0-1.0'</span>, <span class="st">'shan2.0-1.0'</span>, <span class="st">'gaus1'</span>, <span class="st">'gaus5'</span>, <span class="st">'gaus8'</span>]</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>wavlist <span class="op">=</span> [<span class="st">'morl'</span>, <span class="st">'mexh'</span>, <span class="st">'gaus1'</span>, <span class="st">'gaus5'</span>, <span class="st">'cgau1'</span>, <span class="st">'cgau5'</span>, <span class="st">'cmor1.0-1.0'</span>, <span class="st">'cmor6.0-1.0'</span>, <span class="st">'fbsp1.0-1.5-1.0'</span>, <span class="st">'shan1.0-1.0'</span>, <span class="st">'shan2.0-1.0'</span>]</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> <span class="dv">4</span></span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> (<span class="bu">len</span>(wavlist) <span class="op">+</span> cols <span class="op">-</span> <span class="dv">1</span>) <span class="op">//</span> cols</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(rows, cols, figsize<span class="op">=</span>figsize_tall,</span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>                        sharex<span class="op">=</span><span class="va">True</span>, sharey<span class="op">=</span><span class="va">True</span>, </span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>                        gridspec_kw<span class="op">=</span>{<span class="st">'wspace'</span>: <span class="fl">0.05</span>, <span class="st">'hspace'</span>: <span class="fl">0.20</span>})</span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, wavelet <span class="kw">in</span> <span class="bu">zip</span>(axs.flatten(), wavlist):</span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># A few wavelet families require parameters in the string name</span></span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    [psi, x] <span class="op">=</span> pywt.ContinuousWavelet(wavelet).wavefun(<span class="dv">10</span>)</span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    ax.plot(x, np.imag(psi), <span class="st">'C1-'</span>, label<span class="op">=</span><span class="st">"imag"</span>)</span>
-<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>    ax.plot(x, np.real(psi), <span class="st">'C0-'</span>, label <span class="op">=</span> <span class="st">'real'</span>)</span>
-<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>    <span class="co"># if np.any(np.imag(psi)):</span></span>
-<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Only plot imaginary part if it exists</span></span>
-<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">"$</span><span class="er">\</span><span class="st">eta$"</span>)</span>
-<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">"$</span><span class="er">\</span><span class="st">psi(</span><span class="er">\</span><span class="st">eta)$"</span>)</span>
-<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>    ax.set_title(wavelet)</span>
-<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>    ax.set_xlim([<span class="op">-</span><span class="fl">5.9</span>, <span class="fl">5.9</span>])</span>
-<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>    ax.set_ylim([<span class="op">-</span><span class="fl">1.6</span>, <span class="fl">1.6</span>])</span>
-<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>fig.align_labels()</span>
-<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axs[:, <span class="dv">1</span>:].flatten():</span>
-<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">""</span>)</span>
-<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axs.flatten()[:<span class="op">-</span>cols]:</span>
-<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">""</span>)</span>
-<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a>fig.delaxes(axs.flatten()[<span class="op">-</span><span class="dv">1</span>])</span>
-<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-37"><a href="#cb15-37" aria-hidden="true" tabindex="-1"></a>axs.flatten()[<span class="dv">1</span>].legend(loc<span class="op">=</span><span class="st">"upper center"</span>, ncol<span class="op">=</span><span class="dv">2</span>, bbox_to_anchor <span class="op">=</span> (<span class="fl">0.9</span>, <span class="fl">1.4</span>), frameon<span class="op">=</span><span class="va">False</span>, fontsize<span class="op">=</span><span class="dv">16</span>)</span>
-<span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a>plt.suptitle(<span class="st">"Available wavelets for CWT"</span>, <span class="op">**</span>title_font)</span>
-<span id="cb15-39"><a href="#cb15-39" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb15-40"><a href="#cb15-40" aria-hidden="true" tabindex="-1"></a><span class="co"># plt.show()</span></span>
-<span id="cb15-41"><a href="#cb15-41" aria-hidden="true" tabindex="-1"></a>plt.savefig(save_path <span class="op">+</span> <span class="st">'figure_cwt_family.png'</span>,bbox_inches<span class="op">=</span><span class="st">'tight'</span>,dpi<span class="op">=</span><span class="dv">300</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tabset-9-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-9-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>wavlist <span class="op">=</span> [<span class="st">'cgau1'</span>, <span class="st">'cgau5'</span>, <span class="st">'cgau8'</span>, <span class="st">'cmor1.0-1.0'</span>, <span class="st">'cmor3.0-1.0'</span>, <span class="st">'cmor6.0-1.0'</span>, <span class="st">'morl'</span>, <span class="st">'fbsp1.0-1.5-1.0'</span>, <span class="st">'fbsp2.0-1.5-1.0'</span>, <span class="st">'mexh'</span>, <span class="st">'shan1.0-1.0'</span>, <span class="st">'shan2.0-1.0'</span>, <span class="st">'gaus1'</span>, <span class="st">'gaus5'</span>, <span class="st">'gaus8'</span>]</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>wavlist <span class="op">=</span> [<span class="st">'morl'</span>, <span class="st">'mexh'</span>, <span class="st">'gaus1'</span>, <span class="st">'gaus5'</span>, <span class="st">'cgau1'</span>, <span class="st">'cgau5'</span>, <span class="st">'cmor1.0-1.0'</span>, <span class="st">'cmor6.0-1.0'</span>, <span class="st">'fbsp1.0-1.5-1.0'</span>, <span class="st">'shan1.0-1.0'</span>, <span class="st">'shan2.0-1.0'</span>]</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> <span class="dv">4</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> (<span class="bu">len</span>(wavlist) <span class="op">+</span> cols <span class="op">-</span> <span class="dv">1</span>) <span class="op">//</span> cols</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(rows, cols, figsize<span class="op">=</span>figsize_tall,</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>                        sharex<span class="op">=</span><span class="va">True</span>, sharey<span class="op">=</span><span class="va">True</span>, </span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>                        gridspec_kw<span class="op">=</span>{<span class="st">'wspace'</span>: <span class="fl">0.05</span>, <span class="st">'hspace'</span>: <span class="fl">0.20</span>})</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, wavelet <span class="kw">in</span> <span class="bu">zip</span>(axs.flatten(), wavlist):</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># A few wavelet families require parameters in the string name</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>    [psi, x] <span class="op">=</span> pywt.ContinuousWavelet(wavelet).wavefun(<span class="dv">10</span>)</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    ax.plot(x, np.imag(psi), <span class="st">'C1-'</span>, label<span class="op">=</span><span class="st">"imag"</span>)</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    ax.plot(x, np.real(psi), <span class="st">'C0-'</span>, label <span class="op">=</span> <span class="st">'real'</span>)</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    <span class="co"># if np.any(np.imag(psi)):</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Only plot imaginary part if it exists</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">"$</span><span class="er">\</span><span class="st">eta$"</span>)</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">"$</span><span class="er">\</span><span class="st">psi(</span><span class="er">\</span><span class="st">eta)$"</span>)</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>    ax.set_title(wavelet)</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>    ax.set_xlim([<span class="op">-</span><span class="fl">5.9</span>, <span class="fl">5.9</span>])</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>    ax.set_ylim([<span class="op">-</span><span class="fl">1.6</span>, <span class="fl">1.6</span>])</span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>fig.align_labels()</span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axs[:, <span class="dv">1</span>:].flatten():</span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">""</span>)</span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axs.flatten()[:<span class="op">-</span>cols]:</span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">""</span>)</span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a>fig.delaxes(axs.flatten()[<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a>axs.flatten()[<span class="dv">1</span>].legend(loc<span class="op">=</span><span class="st">"upper center"</span>, ncol<span class="op">=</span><span class="dv">2</span>, bbox_to_anchor <span class="op">=</span> (<span class="fl">0.9</span>, <span class="fl">1.4</span>), frameon<span class="op">=</span><span class="va">False</span>, fontsize<span class="op">=</span><span class="dv">16</span>)</span>
+<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a>plt.suptitle(<span class="st">"Available wavelets for CWT"</span>, <span class="op">**</span>title_font)</span>
+<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb16-40"><a href="#cb16-40" aria-hidden="true" tabindex="-1"></a><span class="co"># plt.show()</span></span>
+<span id="cb16-41"><a href="#cb16-41" aria-hidden="true" tabindex="-1"></a>plt.savefig(save_path <span class="op">+</span> <span class="st">'figure_cwt_family.png'</span>,bbox_inches<span class="op">=</span><span class="st">'tight'</span>,dpi<span class="op">=</span><span class="dv">300</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -1597,93 +1657,93 @@ T = \sigma \sqrt{2\ln(N)}
 </table>
 <!-- fig-tabset:figure_dwt_family.png -->
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-9-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-9-1" role="tab" aria-controls="tabset-9-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-9-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-9-2" role="tab" aria-controls="tabset-9-2" aria-selected="false" href="">Code</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-10-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-10-1" role="tab" aria-controls="tabset-10-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-10-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-10-2" role="tab" aria-controls="tabset-10-2" aria-selected="false" href="">Code</a></li></ul>
 <div class="tab-content">
-<div id="tabset-9-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-9-1-tab">
+<div id="tabset-10-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-10-1-tab">
 <p><img src="Figure/figure_dwt_family.png" width="100%"></p>
 </div>
-<div id="tabset-9-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-9-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pywt</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>level <span class="op">=</span> <span class="dv">10</span></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>selected_dwt_wavelets <span class="op">=</span> [ </span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a> <span class="st">'haar'</span>,<span class="st">'dmey'</span>,</span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a> <span class="st">'bior1.3'</span>,</span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a> <span class="st">'coif2'</span>,</span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a> <span class="st">'coif5'</span>,</span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a> <span class="st">'rbio2.6'</span>,</span>
-<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a> <span class="st">'db4'</span>,</span>
-<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a> <span class="st">'sym2'</span>,</span>
-<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a> <span class="st">'sym5'</span>,</span>
-<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>]</span>
-<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a><span class="co"># ---------------------------- parameters ----------------------------</span></span>
-<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a><span class="co"># selected_dwt_wavelets = [...]           # your list</span></span>
-<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>title_font <span class="op">=</span> {<span class="st">"fontsize"</span>: <span class="dv">16</span>, <span class="st">"weight"</span>: <span class="st">"bold"</span>}</span>
-<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> <span class="dv">3</span></span>
-<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> (<span class="bu">len</span>(selected_dwt_wavelets) <span class="op">+</span> cols <span class="op">-</span> <span class="dv">1</span>) <span class="op">//</span> cols</span>
-<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>x_common_max <span class="op">=</span> <span class="fl">4.8</span>                      <span class="co"># the length you want on every axis</span></span>
-<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a><span class="co"># --------------------------------------------------------------------</span></span>
-<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(rows, cols, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">3.0</span> <span class="op">*</span> rows),</span>
-<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>                        sharex<span class="op">=</span><span class="va">True</span>, sharey<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>                        gridspec_kw<span class="op">=</span>{<span class="st">'wspace'</span>: <span class="fl">0.05</span>, <span class="st">'hspace'</span>: <span class="fl">0.2</span>})</span>
-<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, wname <span class="kw">in</span> <span class="bu">zip</span>(axs.flatten(), selected_dwt_wavelets):</span>
-<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>    wav <span class="op">=</span> pywt.Wavelet(wname)</span>
-<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ---------------- fetch wavelet functions -----------------------</span></span>
-<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="st">'bio'</span> <span class="kw">in</span> wname:                  <span class="co"># biorthogonal returns 5 arrays</span></span>
-<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>        phi, psi, phi_r, psi_r, x <span class="op">=</span> wav.wavefun(level <span class="op">=</span> level)</span>
-<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> wname <span class="op">==</span> <span class="st">'dmey'</span>:</span>
-<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a>        phi, psi, x <span class="op">=</span> wav.wavefun(level <span class="op">=</span> <span class="dv">4</span>)</span>
-<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:                               <span class="co"># orthogonal families</span></span>
-<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a>        phi, psi, x <span class="op">=</span> wav.wavefun(level <span class="op">=</span> level)</span>
-<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ------------- ALIGN SUPPORT: shift to 0, stretch to 4.8 --------</span></span>
-<span id="cb16-40"><a href="#cb16-40" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> x <span class="op">-</span> x[<span class="dv">0</span>]                        <span class="co"># left edge → 0</span></span>
-<span id="cb16-41"><a href="#cb16-41" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> x <span class="op">*</span> (x_common_max <span class="op">/</span> x[<span class="op">-</span><span class="dv">1</span>])      <span class="co"># right edge → 4.8</span></span>
-<span id="cb16-42"><a href="#cb16-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-43"><a href="#cb16-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> wname <span class="op">==</span> <span class="st">'dmey'</span>:</span>
-<span id="cb16-44"><a href="#cb16-44" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> x <span class="op">*</span> <span class="dv">4</span> <span class="op">-</span> <span class="fl">6.5</span></span>
-<span id="cb16-45"><a href="#cb16-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-46"><a href="#cb16-46" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ---------------------------- PLOT ------------------------------</span></span>
-<span id="cb16-47"><a href="#cb16-47" aria-hidden="true" tabindex="-1"></a>    ax.plot(x, psi, <span class="st">'-'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">psi</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="dv">$</span><span class="er">\</span><span class="vs">psi_d</span><span class="dv">$</span><span class="kw">)</span><span class="vs">'</span>)</span>
-<span id="cb16-48"><a href="#cb16-48" aria-hidden="true" tabindex="-1"></a>    ax.plot(x, phi, <span class="st">'-'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="ch">\v</span><span class="vs">arphi</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="dv">$</span><span class="ch">\v</span><span class="vs">arphi_d</span><span class="dv">$</span><span class="kw">)</span><span class="vs">'</span>)</span>
-<span id="cb16-49"><a href="#cb16-49" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-50"><a href="#cb16-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="st">'bio'</span> <span class="kw">in</span> wname:                  <span class="co"># biorthogonal returns 5 arrays</span></span>
-<span id="cb16-51"><a href="#cb16-51" aria-hidden="true" tabindex="-1"></a>        ax.plot(x, psi_r, <span class="st">'-'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">psi_r</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb16-52"><a href="#cb16-52" aria-hidden="true" tabindex="-1"></a>        ax.plot(x, phi_r, <span class="st">'-'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="ch">\v</span><span class="vs">arphi_r</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb16-53"><a href="#cb16-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-54"><a href="#cb16-54" aria-hidden="true" tabindex="-1"></a>    ax.set_title(wname)</span>
-<span id="cb16-55"><a href="#cb16-55" aria-hidden="true" tabindex="-1"></a>    ax.set_xlim(<span class="fl">0.0</span>, x_common_max)</span>
-<span id="cb16-56"><a href="#cb16-56" aria-hidden="true" tabindex="-1"></a>    ax.set_ylim(<span class="op">-</span><span class="fl">2.5</span>, <span class="fl">2.5</span>)</span>
-<span id="cb16-57"><a href="#cb16-57" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">eta</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb16-58"><a href="#cb16-58" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">psi</span><span class="kw">(</span><span class="er">\</span><span class="vs">eta</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
-<span id="cb16-59"><a href="#cb16-59" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-60"><a href="#cb16-60" aria-hidden="true" tabindex="-1"></a><span class="co"># ---------- tidy up (delete unused axes, one shared legend) ----------</span></span>
-<span id="cb16-61"><a href="#cb16-61" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axs.flatten()[<span class="bu">len</span>(selected_dwt_wavelets):]:</span>
-<span id="cb16-62"><a href="#cb16-62" aria-hidden="true" tabindex="-1"></a>    fig.delaxes(ax)</span>
-<span id="cb16-63"><a href="#cb16-63" aria-hidden="true" tabindex="-1"></a>axs.flatten()[<span class="dv">0</span>].set_title(<span class="st">'haar/db1/bior1.1/rbio1.1'</span>)</span>
-<span id="cb16-64"><a href="#cb16-64" aria-hidden="true" tabindex="-1"></a>handles, labels <span class="op">=</span> axs[<span class="dv">0</span>, <span class="dv">2</span>].get_legend_handles_labels()</span>
-<span id="cb16-65"><a href="#cb16-65" aria-hidden="true" tabindex="-1"></a>fig.legend(handles, labels, ncol<span class="op">=</span><span class="dv">4</span>, loc<span class="op">=</span><span class="st">"upper center"</span>, frameon<span class="op">=</span><span class="va">False</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">0.5</span>, <span class="fl">0.97</span>))</span>
-<span id="cb16-66"><a href="#cb16-66" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-67"><a href="#cb16-67" aria-hidden="true" tabindex="-1"></a>fig.align_labels()</span>
-<span id="cb16-68"><a href="#cb16-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-69"><a href="#cb16-69" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axs[:, <span class="dv">1</span>:].flatten():</span>
-<span id="cb16-70"><a href="#cb16-70" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">""</span>)</span>
-<span id="cb16-71"><a href="#cb16-71" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-72"><a href="#cb16-72" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axs.flatten()[:<span class="op">-</span>cols]:</span>
-<span id="cb16-73"><a href="#cb16-73" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">""</span>)</span>
-<span id="cb16-74"><a href="#cb16-74" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-75"><a href="#cb16-75" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb16-76"><a href="#cb16-76" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-77"><a href="#cb16-77" aria-hidden="true" tabindex="-1"></a>plt.suptitle(<span class="st">"Available wavelets for DWT"</span>, <span class="op">**</span>title_font)</span>
-<span id="cb16-78"><a href="#cb16-78" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb16-79"><a href="#cb16-79" aria-hidden="true" tabindex="-1"></a><span class="co"># plt.show()</span></span>
-<span id="cb16-80"><a href="#cb16-80" aria-hidden="true" tabindex="-1"></a>plt.savefig(save_path <span class="op">+</span> <span class="st">'figure_dwt_family.png'</span>,bbox_inches<span class="op">=</span><span class="st">'tight'</span>,dpi<span class="op">=</span><span class="dv">300</span>)</span>
-<span id="cb16-81"><a href="#cb16-81" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tabset-10-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-10-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pywt</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>level <span class="op">=</span> <span class="dv">10</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>selected_dwt_wavelets <span class="op">=</span> [ </span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a> <span class="st">'haar'</span>,<span class="st">'dmey'</span>,</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a> <span class="st">'bior1.3'</span>,</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a> <span class="st">'coif2'</span>,</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a> <span class="st">'coif5'</span>,</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a> <span class="st">'rbio2.6'</span>,</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a> <span class="st">'db4'</span>,</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a> <span class="st">'sym2'</span>,</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a> <span class="st">'sym5'</span>,</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="co"># ---------------------------- parameters ----------------------------</span></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a><span class="co"># selected_dwt_wavelets = [...]           # your list</span></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>title_font <span class="op">=</span> {<span class="st">"fontsize"</span>: <span class="dv">16</span>, <span class="st">"weight"</span>: <span class="st">"bold"</span>}</span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> <span class="dv">3</span></span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> (<span class="bu">len</span>(selected_dwt_wavelets) <span class="op">+</span> cols <span class="op">-</span> <span class="dv">1</span>) <span class="op">//</span> cols</span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>x_common_max <span class="op">=</span> <span class="fl">4.8</span>                      <span class="co"># the length you want on every axis</span></span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a><span class="co"># --------------------------------------------------------------------</span></span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(rows, cols, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">3.0</span> <span class="op">*</span> rows),</span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>                        sharex<span class="op">=</span><span class="va">True</span>, sharey<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>                        gridspec_kw<span class="op">=</span>{<span class="st">'wspace'</span>: <span class="fl">0.05</span>, <span class="st">'hspace'</span>: <span class="fl">0.2</span>})</span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, wname <span class="kw">in</span> <span class="bu">zip</span>(axs.flatten(), selected_dwt_wavelets):</span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a>    wav <span class="op">=</span> pywt.Wavelet(wname)</span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ---------------- fetch wavelet functions -----------------------</span></span>
+<span id="cb17-32"><a href="#cb17-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="st">'bio'</span> <span class="kw">in</span> wname:                  <span class="co"># biorthogonal returns 5 arrays</span></span>
+<span id="cb17-33"><a href="#cb17-33" aria-hidden="true" tabindex="-1"></a>        phi, psi, phi_r, psi_r, x <span class="op">=</span> wav.wavefun(level <span class="op">=</span> level)</span>
+<span id="cb17-34"><a href="#cb17-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> wname <span class="op">==</span> <span class="st">'dmey'</span>:</span>
+<span id="cb17-35"><a href="#cb17-35" aria-hidden="true" tabindex="-1"></a>        phi, psi, x <span class="op">=</span> wav.wavefun(level <span class="op">=</span> <span class="dv">4</span>)</span>
+<span id="cb17-36"><a href="#cb17-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:                               <span class="co"># orthogonal families</span></span>
+<span id="cb17-37"><a href="#cb17-37" aria-hidden="true" tabindex="-1"></a>        phi, psi, x <span class="op">=</span> wav.wavefun(level <span class="op">=</span> level)</span>
+<span id="cb17-38"><a href="#cb17-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-39"><a href="#cb17-39" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ------------- ALIGN SUPPORT: shift to 0, stretch to 4.8 --------</span></span>
+<span id="cb17-40"><a href="#cb17-40" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> x <span class="op">-</span> x[<span class="dv">0</span>]                        <span class="co"># left edge → 0</span></span>
+<span id="cb17-41"><a href="#cb17-41" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> x <span class="op">*</span> (x_common_max <span class="op">/</span> x[<span class="op">-</span><span class="dv">1</span>])      <span class="co"># right edge → 4.8</span></span>
+<span id="cb17-42"><a href="#cb17-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-43"><a href="#cb17-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> wname <span class="op">==</span> <span class="st">'dmey'</span>:</span>
+<span id="cb17-44"><a href="#cb17-44" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> x <span class="op">*</span> <span class="dv">4</span> <span class="op">-</span> <span class="fl">6.5</span></span>
+<span id="cb17-45"><a href="#cb17-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-46"><a href="#cb17-46" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ---------------------------- PLOT ------------------------------</span></span>
+<span id="cb17-47"><a href="#cb17-47" aria-hidden="true" tabindex="-1"></a>    ax.plot(x, psi, <span class="st">'-'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">psi</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="dv">$</span><span class="er">\</span><span class="vs">psi_d</span><span class="dv">$</span><span class="kw">)</span><span class="vs">'</span>)</span>
+<span id="cb17-48"><a href="#cb17-48" aria-hidden="true" tabindex="-1"></a>    ax.plot(x, phi, <span class="st">'-'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="ch">\v</span><span class="vs">arphi</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="dv">$</span><span class="ch">\v</span><span class="vs">arphi_d</span><span class="dv">$</span><span class="kw">)</span><span class="vs">'</span>)</span>
+<span id="cb17-49"><a href="#cb17-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-50"><a href="#cb17-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="st">'bio'</span> <span class="kw">in</span> wname:                  <span class="co"># biorthogonal returns 5 arrays</span></span>
+<span id="cb17-51"><a href="#cb17-51" aria-hidden="true" tabindex="-1"></a>        ax.plot(x, psi_r, <span class="st">'-'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">psi_r</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb17-52"><a href="#cb17-52" aria-hidden="true" tabindex="-1"></a>        ax.plot(x, phi_r, <span class="st">'-'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="ch">\v</span><span class="vs">arphi_r</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb17-53"><a href="#cb17-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-54"><a href="#cb17-54" aria-hidden="true" tabindex="-1"></a>    ax.set_title(wname)</span>
+<span id="cb17-55"><a href="#cb17-55" aria-hidden="true" tabindex="-1"></a>    ax.set_xlim(<span class="fl">0.0</span>, x_common_max)</span>
+<span id="cb17-56"><a href="#cb17-56" aria-hidden="true" tabindex="-1"></a>    ax.set_ylim(<span class="op">-</span><span class="fl">2.5</span>, <span class="fl">2.5</span>)</span>
+<span id="cb17-57"><a href="#cb17-57" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">eta</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb17-58"><a href="#cb17-58" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">psi</span><span class="kw">(</span><span class="er">\</span><span class="vs">eta</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb17-59"><a href="#cb17-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-60"><a href="#cb17-60" aria-hidden="true" tabindex="-1"></a><span class="co"># ---------- tidy up (delete unused axes, one shared legend) ----------</span></span>
+<span id="cb17-61"><a href="#cb17-61" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axs.flatten()[<span class="bu">len</span>(selected_dwt_wavelets):]:</span>
+<span id="cb17-62"><a href="#cb17-62" aria-hidden="true" tabindex="-1"></a>    fig.delaxes(ax)</span>
+<span id="cb17-63"><a href="#cb17-63" aria-hidden="true" tabindex="-1"></a>axs.flatten()[<span class="dv">0</span>].set_title(<span class="st">'haar/db1/bior1.1/rbio1.1'</span>)</span>
+<span id="cb17-64"><a href="#cb17-64" aria-hidden="true" tabindex="-1"></a>handles, labels <span class="op">=</span> axs[<span class="dv">0</span>, <span class="dv">2</span>].get_legend_handles_labels()</span>
+<span id="cb17-65"><a href="#cb17-65" aria-hidden="true" tabindex="-1"></a>fig.legend(handles, labels, ncol<span class="op">=</span><span class="dv">4</span>, loc<span class="op">=</span><span class="st">"upper center"</span>, frameon<span class="op">=</span><span class="va">False</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">0.5</span>, <span class="fl">0.97</span>))</span>
+<span id="cb17-66"><a href="#cb17-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-67"><a href="#cb17-67" aria-hidden="true" tabindex="-1"></a>fig.align_labels()</span>
+<span id="cb17-68"><a href="#cb17-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-69"><a href="#cb17-69" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axs[:, <span class="dv">1</span>:].flatten():</span>
+<span id="cb17-70"><a href="#cb17-70" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">""</span>)</span>
+<span id="cb17-71"><a href="#cb17-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-72"><a href="#cb17-72" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axs.flatten()[:<span class="op">-</span>cols]:</span>
+<span id="cb17-73"><a href="#cb17-73" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">""</span>)</span>
+<span id="cb17-74"><a href="#cb17-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-75"><a href="#cb17-75" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb17-76"><a href="#cb17-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-77"><a href="#cb17-77" aria-hidden="true" tabindex="-1"></a>plt.suptitle(<span class="st">"Available wavelets for DWT"</span>, <span class="op">**</span>title_font)</span>
+<span id="cb17-78"><a href="#cb17-78" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb17-79"><a href="#cb17-79" aria-hidden="true" tabindex="-1"></a><span class="co"># plt.show()</span></span>
+<span id="cb17-80"><a href="#cb17-80" aria-hidden="true" tabindex="-1"></a>plt.savefig(save_path <span class="op">+</span> <span class="st">'figure_dwt_family.png'</span>,bbox_inches<span class="op">=</span><span class="st">'tight'</span>,dpi<span class="op">=</span><span class="dv">300</span>)</span>
+<span id="cb17-81"><a href="#cb17-81" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -2347,8 +2407,7 @@ document.addEventListener("dblclick", function (e) {
 </script>
 <!-- Click-to-zoom lightbox for all content images.
      Wheel / pinch / double-click to zoom, drag to pan, Esc to close.
-     For figure_*.png a "view code" button lazy-loads js/figure_code_map.js
-     (~200 KB, only on first use) and shows the generating notebook cell. -->
+     On first zoom, load js/figure_code_map.js and offer code for mapped figures. -->
 <script>
 (function () {
   "use strict";
@@ -2374,7 +2433,7 @@ document.addEventListener("dblclick", function (e) {
     var s = document.createElement("script");
     s.src = SITE_ROOT + "js/figure_code_map.js";
     s.onload = s.onerror = function () {
-      mapState = 2;
+      mapState = window.__figureCodeMap ? 2 : 0;
       mapCbs.forEach(function (f) { f(); });
       mapCbs = [];
     };
@@ -2387,6 +2446,7 @@ document.addEventListener("dblclick", function (e) {
 
   /* ---------- overlay ---------- */
   var overlay, stage, pic, caption, codeBtn, copyBtn, codePanel, codeSrc, codeBody;
+  var opener;
   var scale = 1, tx = 0, ty = 0, fitW = 0, fitH = 0;
   var pointers = new Map(), pinchDist = 0;
   // pointer capture retargets the post-drag click to the stage; this flag
@@ -2397,6 +2457,9 @@ document.addEventListener("dblclick", function (e) {
     if (overlay) return;
     overlay = document.createElement("div");
     overlay.className = "lb-overlay hidden";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Figure viewer");
     overlay.innerHTML =
       '<div class="lb-toolbar">' +
       '<span class="lb-caption"></span>' +
@@ -2425,7 +2488,14 @@ document.addEventListener("dblclick", function (e) {
       if (e.target === stage) close();               // click beside the image
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !overlay.classList.contains("hidden")) close();
+      if (overlay.classList.contains("hidden")) return;
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        var buttons = Array.from(overlay.querySelectorAll("button")).filter(b => b.offsetWidth);
+        var next = buttons.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
+        buttons[(next + buttons.length) % buttons.length].focus();
+        e.preventDefault();
+      }
     });
 
     stage.addEventListener("wheel", onWheel, { passive: false });
@@ -2552,38 +2622,38 @@ document.addEventListener("dblclick", function (e) {
       codeBtn.innerHTML = "&lt;/&gt; view code";
       return;
     }
-    var name = basename(pic.src);
-    loadMap(function () {
-      var entry = (window.__figureCodeMap || {})[name];
-      if (entry) {
-        codeSrc.textContent = entry.notebook + " · cell " + entry.cell;
-        codeBody.textContent = entry.code;
-        copyBtn.style.display = "";
-      } else {
-        codeSrc.textContent = "no source recorded";
-        codeBody.textContent = "# No generating code found for this figure.";
-        copyBtn.style.display = "none";
-      }
-      codePanel.classList.remove("hidden");
-      codeBtn.innerHTML = "↩ back to image";
-    });
+    var entry = window.__figureCodeMap[basename(pic.src)];
+    codeSrc.textContent = entry.source || entry.notebook + " · cell " + entry.cell;
+    codeBody.textContent = entry.code;
+    copyBtn.style.display = "";
+    codePanel.classList.remove("hidden");
+    codePanel.scrollTop = 0;
+    codeBtn.innerHTML = "↩ back to image";
   }
 
   /* ---------- open / close ---------- */
   function open(img) {
     build();
+    opener = img;
     codePanel.classList.add("hidden");
     copyBtn.style.display = "none";
     codeBtn.innerHTML = "&lt;/&gt; view code";
     suppressClose = false;
     var name = basename(img.currentSrc || img.src);
-    codeBtn.style.display = /^figure_.+\.(png|jpe?g|gif|svg)$/i.test(name) ? "" : "none";
+    codeBtn.style.display = "none";
+    loadMap(function () {
+      if (opener === img && (window.__figureCodeMap || {})[name]) {
+        codeBtn.style.display = "";
+      }
+    });
     caption.textContent = img.getAttribute("alt") || name;
+    pic.alt = caption.textContent;
     pointers.clear();
     pic.style.transform = "";
     pic.src = img.currentSrc || img.src;
     overlay.classList.remove("hidden");
     document.documentElement.style.overflow = "hidden";
+    overlay.querySelector(".lb-close").focus();
     if (pic.complete && pic.naturalWidth) fit();
     else pic.onload = fit;
   }
@@ -2591,7 +2661,9 @@ document.addEventListener("dblclick", function (e) {
   function close() {
     overlay.classList.add("hidden");
     document.documentElement.style.overflow = "";
-    pic.src = "";
+    pic.removeAttribute("src");
+    opener.focus({preventScroll: true});
+    opener = null;
   }
 
   /* ---------- attach to content images ---------- */
@@ -2600,6 +2672,15 @@ document.addEventListener("dblclick", function (e) {
       if (img.closest("a") || img.closest("nav") || img.closest(".hero")) return;
       if (img.classList.contains("no-zoom")) return;
       img.classList.add("lb-zoomable");
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-label", "Zoom " + (img.alt || basename(img.src)));
+      img.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open(img);
+        }
+      });
       img.addEventListener("click", function (e) {
         e.preventDefault();
         open(img);

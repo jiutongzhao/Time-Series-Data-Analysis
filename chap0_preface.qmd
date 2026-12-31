@@ -7,21 +7,21 @@ One central idea in spectral analysis is that any finite, sampled signal can be 
 <p align = 'center'><img src="Figure/figure_fft_time_frequency.png" width="100%"/></p>
 <center><i>  View of a signal in the time and frequency domain. [https://www.nti-audio.com/en/support/know-how/fast-fourier-transform-fft]</i></center>
 
-Actually, our ears and brains do spectral analysis every seconds. So, the frequency spectrum is something that we are actually feel, instead of a pure mathematical concept. Watching the following video, you are going to see and hear how a fast variated periodic signal be sensed as a tone.
+The ear separates a sound into frequency components. A pure tone lets us explore the connection between the spacing of peaks in a waveform and the pitch we hear.
 
 <p align = 'center'><img src="Figure/figure_hearing_mechanism.jpg" width="100%"/></p>
 <center><i> [Adopt from https://www.entlecture.com/physiology-of-hearing/]</i></center>
 
 
-<!-- TODO: drop sound_frequency.mp4 into Data/ before re-rendering. -->
-::: {.callout-note}
-The companion video `sound_frequency.mp4` is not yet committed to the
-repo. Add it to `Data/` and the embed below will appear.
-:::
+### Hear the frequency
 
-<!-- <video src="Data/sound_frequency.mp4" width="100%" controls></video> -->`
+Start with the volume low. At **200 Hz**, two cycles fit in the 10 ms window below. Move the slider to **400 Hz** and count them again. The period halves and the pitch rises by an octave. Press Play to hear the selected frequency, then try moving the slider while it sounds.
 
-## Why writing this document?
+```{=html}
+{{< include _includes/tone-demo.html >}}
+```
+
+## Why this guide?
 
 This document serves as a practical guide to spectral analysis, driven by two key observations:
 

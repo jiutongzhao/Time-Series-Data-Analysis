@@ -480,6 +480,18 @@ window.Quarto = {
   </div>
 </li>
         <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./chap9.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Usage Examples</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./chap10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Spectral Transforms</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
  <span class="menu-text">Reference</span>
   </li>
         <li class="sidebar-item">
@@ -517,6 +529,7 @@ window.Quarto = {
   <li><a href="#coherence" id="toc-coherence" class="nav-link" data-scroll-target="#coherence">Coherence</a></li>
   <li><a href="#application-hearing-direction-with-two-channels-itd-ild" id="toc-application-hearing-direction-with-two-channels-itd-ild" class="nav-link" data-scroll-target="#application-hearing-direction-with-two-channels-itd-ild">Application: Hearing Direction with Two Channels (ITD &amp; ILD)</a></li>
   <li><a href="#advanced-usage-combine-the-spectrum-with-maxwells-equation" id="toc-advanced-usage-combine-the-spectrum-with-maxwells-equation" class="nav-link" data-scroll-target="#advanced-usage-combine-the-spectrum-with-maxwells-equation">Advanced Usage: Combine the Spectrum with Maxwell’s Equation</a></li>
+  <li><a href="#mms-chorus" id="toc-mms-chorus" class="nav-link" data-scroll-target="#mms-chorus">From three measured components to a wave normal</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -1112,6 +1125,71 @@ D_{p,3D} = \frac{\lambda_1 - \lambda_2}{\lambda_1 + \lambda_2 + \lambda_3}
 <div style="page-break-after: always;">
 
 </div>
+</section>
+<section id="mms-chorus" class="level2">
+<h2 class="anchored" data-anchor-id="mms-chorus">From three measured components to a wave normal</h2>
+<p>The <a href="./gallery/chorus_svd.html">Arase chorus example</a> shows a complete survey plot. Here we reproduce the central calculation on a different observation with both instruments available. The <a href="Data/mms1_chorus.npz">MMS1 data file</a> contains a four-second burst beginning at 02:49:54.035 UTC on 19 June 2018, during a <a href="https://doi.org/10.1029/2021GL092850">documented interval of chorus activity</a>. The <a href="https://lasp.colorado.edu/mms/sdc/public/about/how-to/">MMS Science Data Center</a> supplies both Level 2 records. The search coil measures three fluctuating components at a nominal 8192 Hz. The fluxgate gives the background field. Both use geocentric solar ecliptic (GSE) axes and nT.</p>
+<ol type="1">
+<li><strong>PCA.</strong> The lowest-variance eigenvector of the waveform covariance is a candidate normal to the fluctuation plane over four seconds.</li>
+<li><strong>Select a packet.</strong> Compute a Hann STFT and locate the largest summed component power between 120 and 350 Hz. Each 512-sample frame spans 62.5 ms. The hop is 15.625 ms.</li>
+<li><strong>Average the spectral matrix.</strong> Each column of <span class="math inline">C</span> holds three complex coefficients. Combine three frequency bins and five frames in <span class="math inline">S=CC^\dagger/15</span>. Overlapping windows make these samples correlated.</li>
+<li><strong>Fit a real direction.</strong> Minimize <span class="math inline">\|S\mathbf n\|</span> over real unit vectors by stacking the real and imaginary parts. The last right singular vector is the local normal. Compare its acute angle to the mean fluxgate direction with the PCA estimate.</li>
+</ol>
+<!-- fig-tabset:figure_mms_chorus.png -->
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="">Figure</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="">Code</a></li></ul>
+<div class="tab-content">
+<div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
+<p><img src="Figure/figure_mms_chorus.png" alt="MMS1 burst spectrum and normalized singular values for the selected packet" width="100%"></p>
+</div>
+<div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> signal</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>record <span class="op">=</span> np.load(<span class="st">'Data/mms1_chorus.npz'</span>)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> record[<span class="st">'wave'</span>].astype(<span class="bu">float</span>)  <span class="co"># (samples, GSE components), nT</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>fs <span class="op">=</span> <span class="bu">int</span>(record[<span class="st">'fs'</span>])</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>b0 <span class="op">=</span> record[<span class="st">'field'</span>].mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>b0 <span class="op">/=</span> np.linalg.norm(b0)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>variance, axes <span class="op">=</span> np.linalg.eigh(np.cov(x.T))</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>pca_normal <span class="op">=</span> axes[:, <span class="dv">0</span>]</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> angle(normal):</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.degrees(np.arccos(np.clip(<span class="bu">abs</span>(normal <span class="op">@</span> b0), <span class="dv">0</span>, <span class="dv">1</span>)))</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Z has shape (3, frequency, time). Use only complete Hann windows.</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>f, t, Z <span class="op">=</span> signal.stft(x.T, fs, nperseg<span class="op">=</span><span class="dv">512</span>, noverlap<span class="op">=</span><span class="dv">384</span>, boundary<span class="op">=</span><span class="va">None</span>, padded<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>power <span class="op">=</span> (<span class="bu">abs</span>(Z)<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>band <span class="op">=</span> np.flatnonzero((f <span class="op">&gt;=</span> <span class="dv">120</span>) <span class="op">&amp;</span> (f <span class="op">&lt;=</span> <span class="dv">350</span>))</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>i, j <span class="op">=</span> np.unravel_index(power[band].argmax(), power[band].shape)</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>i <span class="op">=</span> band[i]</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Average 3 neighbouring frequencies and 5 time frames.</span></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>C <span class="op">=</span> Z[:, i<span class="op">-</span><span class="dv">1</span>:i<span class="op">+</span><span class="dv">2</span>, j<span class="op">-</span><span class="dv">2</span>:j<span class="op">+</span><span class="dv">3</span>].reshape(<span class="dv">3</span>, <span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>S <span class="op">=</span> C <span class="op">@</span> C.conj().T <span class="op">/</span> C.shape[<span class="dv">1</span>]</span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>_, w, vh <span class="op">=</span> np.linalg.svd(np.vstack((S.real, S.imag)), full_matrices<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>normal <span class="op">=</span> vh[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>planarity <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> np.sqrt(w[<span class="op">-</span><span class="dv">1</span>] <span class="op">/</span> w[<span class="dv">0</span>])</span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>ellipticity <span class="op">=</span> w[<span class="dv">1</span>] <span class="op">/</span> w[<span class="dv">0</span>]</span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Peak </span><span class="sc">{</span>f[i]<span class="sc">:.0f}</span><span class="ss"> Hz at </span><span class="sc">{</span>t[j]<span class="sc">:.3f}</span><span class="ss"> s, PCA </span><span class="sc">{</span>angle(pca_normal)<span class="sc">:.1f}</span><span class="ss">°'</span>)</span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Local angle </span><span class="sc">{</span>angle(normal)<span class="sc">:.1f}</span><span class="ss">°, planarity </span><span class="sc">{</span>planarity<span class="sc">:.3f}</span><span class="ss">, ratio </span><span class="sc">{</span>ellipticity<span class="sc">:.3f}</span><span class="ss">'</span>)</span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a>fig, (spec, modes) <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">3.7</span>),</span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a>                                gridspec_kw<span class="op">=</span>{<span class="st">'width_ratios'</span>: [<span class="dv">2</span>, <span class="dv">1</span>]}, layout<span class="op">=</span><span class="st">'constrained'</span>)</span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>level <span class="op">=</span> <span class="dv">10</span> <span class="op">*</span> np.log10(np.maximum(power <span class="op">/</span> power[band].<span class="bu">max</span>(), <span class="fl">1e-8</span>))</span>
+<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a>image <span class="op">=</span> spec.pcolormesh(t, f[:<span class="dv">33</span>], level[:<span class="dv">33</span>], cmap<span class="op">=</span><span class="st">'magma'</span>, vmin<span class="op">=-</span><span class="dv">55</span>, vmax<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a>spec.scatter(t[j], f[i], s<span class="op">=</span><span class="dv">100</span>, edgecolors<span class="op">=</span><span class="st">'cyan'</span>, facecolors<span class="op">=</span><span class="st">'none'</span>)</span>
+<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a>spec.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'Seconds from start'</span>, ylabel<span class="op">=</span><span class="st">'Frequency (Hz)'</span>)</span>
+<span id="cb15-37"><a href="#cb15-37" aria-hidden="true" tabindex="-1"></a>fig.colorbar(image, ax<span class="op">=</span>spec, label<span class="op">=</span><span class="st">'dB relative to selected peak'</span>)</span>
+<span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a>modes.bar([<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>], w <span class="op">/</span> w[<span class="dv">0</span>], color<span class="op">=</span>[<span class="st">'#155da5'</span>, <span class="st">'#5990b4'</span>, <span class="st">'#b64218'</span>])</span>
+<span id="cb15-39"><a href="#cb15-39" aria-hidden="true" tabindex="-1"></a>modes.<span class="bu">set</span>(xticks<span class="op">=</span>[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>], xlabel<span class="op">=</span><span class="st">'Singular value index'</span>, ylabel<span class="op">=</span><span class="st">'Relative magnitude'</span>,</span>
+<span id="cb15-40"><a href="#cb15-40" aria-hidden="true" tabindex="-1"></a>          yscale<span class="op">=</span><span class="st">'log'</span>, title<span class="op">=</span><span class="ss">f'Local angle </span><span class="sc">{</span>angle(normal)<span class="sc">:.1f}</span><span class="ss">°'</span>)</span>
+<span id="cb15-41"><a href="#cb15-41" aria-hidden="true" tabindex="-1"></a>fig.savefig(<span class="st">'Figure/figure_mms_chorus.png'</span>, dpi<span class="op">=</span><span class="dv">180</span>)</span>
+<span id="cb15-42"><a href="#cb15-42" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>The selected peak is <strong>176 Hz at 2.125 s</strong>. The full-record PCA normal makes an <strong>8.0°</strong> angle to the mean field. The packet gives <strong>11.3°</strong>, planarity <strong>0.932</strong> and a middle-to-largest singular value ratio of <strong>0.952</strong>. The first two singular values are close and the third is small, consistent with nearly circular fluctuations confined to a plane.</p>
+<p>These are estimates at different scales. The magnetic data constrain an axis up to sign. They do not determine the magnitude of the wave vector, its propagation sense, or a signed handedness from the singular values alone. A mixture of waves or a nearly linear fluctuation can make the minimum direction ambiguous. Change the averaging region and check whether the normal is stable.</p>
 
 
 </section>
@@ -1706,8 +1784,7 @@ document.addEventListener("dblclick", function (e) {
 </script>
 <!-- Click-to-zoom lightbox for all content images.
      Wheel / pinch / double-click to zoom, drag to pan, Esc to close.
-     For figure_*.png a "view code" button lazy-loads js/figure_code_map.js
-     (~200 KB, only on first use) and shows the generating notebook cell. -->
+     On first zoom, load js/figure_code_map.js and offer code for mapped figures. -->
 <script>
 (function () {
   "use strict";
@@ -1733,7 +1810,7 @@ document.addEventListener("dblclick", function (e) {
     var s = document.createElement("script");
     s.src = SITE_ROOT + "js/figure_code_map.js";
     s.onload = s.onerror = function () {
-      mapState = 2;
+      mapState = window.__figureCodeMap ? 2 : 0;
       mapCbs.forEach(function (f) { f(); });
       mapCbs = [];
     };
@@ -1746,6 +1823,7 @@ document.addEventListener("dblclick", function (e) {
 
   /* ---------- overlay ---------- */
   var overlay, stage, pic, caption, codeBtn, copyBtn, codePanel, codeSrc, codeBody;
+  var opener;
   var scale = 1, tx = 0, ty = 0, fitW = 0, fitH = 0;
   var pointers = new Map(), pinchDist = 0;
   // pointer capture retargets the post-drag click to the stage; this flag
@@ -1756,6 +1834,9 @@ document.addEventListener("dblclick", function (e) {
     if (overlay) return;
     overlay = document.createElement("div");
     overlay.className = "lb-overlay hidden";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Figure viewer");
     overlay.innerHTML =
       '<div class="lb-toolbar">' +
       '<span class="lb-caption"></span>' +
@@ -1784,7 +1865,14 @@ document.addEventListener("dblclick", function (e) {
       if (e.target === stage) close();               // click beside the image
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !overlay.classList.contains("hidden")) close();
+      if (overlay.classList.contains("hidden")) return;
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        var buttons = Array.from(overlay.querySelectorAll("button")).filter(b => b.offsetWidth);
+        var next = buttons.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
+        buttons[(next + buttons.length) % buttons.length].focus();
+        e.preventDefault();
+      }
     });
 
     stage.addEventListener("wheel", onWheel, { passive: false });
@@ -1911,38 +1999,38 @@ document.addEventListener("dblclick", function (e) {
       codeBtn.innerHTML = "&lt;/&gt; view code";
       return;
     }
-    var name = basename(pic.src);
-    loadMap(function () {
-      var entry = (window.__figureCodeMap || {})[name];
-      if (entry) {
-        codeSrc.textContent = entry.notebook + " · cell " + entry.cell;
-        codeBody.textContent = entry.code;
-        copyBtn.style.display = "";
-      } else {
-        codeSrc.textContent = "no source recorded";
-        codeBody.textContent = "# No generating code found for this figure.";
-        copyBtn.style.display = "none";
-      }
-      codePanel.classList.remove("hidden");
-      codeBtn.innerHTML = "↩ back to image";
-    });
+    var entry = window.__figureCodeMap[basename(pic.src)];
+    codeSrc.textContent = entry.source || entry.notebook + " · cell " + entry.cell;
+    codeBody.textContent = entry.code;
+    copyBtn.style.display = "";
+    codePanel.classList.remove("hidden");
+    codePanel.scrollTop = 0;
+    codeBtn.innerHTML = "↩ back to image";
   }
 
   /* ---------- open / close ---------- */
   function open(img) {
     build();
+    opener = img;
     codePanel.classList.add("hidden");
     copyBtn.style.display = "none";
     codeBtn.innerHTML = "&lt;/&gt; view code";
     suppressClose = false;
     var name = basename(img.currentSrc || img.src);
-    codeBtn.style.display = /^figure_.+\.(png|jpe?g|gif|svg)$/i.test(name) ? "" : "none";
+    codeBtn.style.display = "none";
+    loadMap(function () {
+      if (opener === img && (window.__figureCodeMap || {})[name]) {
+        codeBtn.style.display = "";
+      }
+    });
     caption.textContent = img.getAttribute("alt") || name;
+    pic.alt = caption.textContent;
     pointers.clear();
     pic.style.transform = "";
     pic.src = img.currentSrc || img.src;
     overlay.classList.remove("hidden");
     document.documentElement.style.overflow = "hidden";
+    overlay.querySelector(".lb-close").focus();
     if (pic.complete && pic.naturalWidth) fit();
     else pic.onload = fit;
   }
@@ -1950,7 +2038,9 @@ document.addEventListener("dblclick", function (e) {
   function close() {
     overlay.classList.add("hidden");
     document.documentElement.style.overflow = "";
-    pic.src = "";
+    pic.removeAttribute("src");
+    opener.focus({preventScroll: true});
+    opener = null;
   }
 
   /* ---------- attach to content images ---------- */
@@ -1959,6 +2049,15 @@ document.addEventListener("dblclick", function (e) {
       if (img.closest("a") || img.closest("nav") || img.closest(".hero")) return;
       if (img.classList.contains("no-zoom")) return;
       img.classList.add("lb-zoomable");
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-label", "Zoom " + (img.alt || basename(img.src)));
+      img.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open(img);
+        }
+      });
       img.addEventListener("click", function (e) {
         e.preventDefault();
         open(img);

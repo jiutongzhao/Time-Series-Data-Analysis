@@ -1,0 +1,232 @@
+---
+title: "Spectral Transforms and Geometry"
+---
+
+## Which measurements do you have?
+
+Suppose a camera records the light emitted by a thin, round cloud. A second instrument measures only the total brightness along each line of sight. Can the two instruments recover the same spatial spectrum? The answer depends on the symmetry of the object and on how many viewing angles are available.
+
+| Data or symmetry | Useful transform | What to read out |
+|---|---|---|
+| Samples on a line or Cartesian grid | Fourier | Spatial frequencies and phases |
+| Radial symmetry in a plane | Order-zero Hankel | Spectrum versus radial wavenumber |
+| Line integrals from multiple angles | Radon | A sinogram for image reconstruction |
+| A single projection of a circular cross-section | Abel | A radial profile under a symmetry assumption |
+| Measurements on the whole sphere | Spherical harmonics | Amplitudes by angular degree and order |
+
+[Download the notebook](chap10.ipynb){download="chap10.ipynb"}. The three experiments generate their inputs. They use NumPy, SciPy 1.15 or later, Matplotlib and scikit-image. Create a `Figure/` directory beside the notebook for the output plots.
+
+## Fourier and Hankel on a plane
+
+Use angular wavenumber $\mathbf k$ in radians per unit length. A frequency in cycles per unit length must be multiplied by $2\pi$. Our Fourier convention is
+
+$$
+F(\mathbf k)=\int_{\mathbb R^2} f(\mathbf x)e^{-i\mathbf k\cdot\mathbf x}\,d^2\mathbf x,
+\qquad
+f(\mathbf x)=\frac{1}{(2\pi)^2}\int_{\mathbb R^2} F(\mathbf k)e^{i\mathbf k\cdot\mathbf x}\,d^2\mathbf k.
+$$
+
+If $f$ depends only on radius $r$, rotate the polar axis to point along $\mathbf k$. The angular integral of the plane wave is $2\pi J_0(kr)$. This gives the **Hankel transform** of order zero, with $k=|\mathbf k|$,
+
+$$
+H_0(k)=\int_0^\infty f(r)J_0(kr)\,r\,dr,
+\qquad F(k)=2\pi H_0(k),
+\qquad f(r)=\int_0^\infty H_0(k)J_0(kr)\,k\,dk.
+$$
+
+The factor $r$ accounts for the area of each annulus. The [pinhole experiment](gallery/airy_diffraction.qmd) uses the same geometry for a sharp circular edge.
+
+## Abel projection and the Fourier slice
+
+Let $s$ be the offset of a viewing ray from the centre and $z$ distance along the ray. If brightness adds along the line of sight and the cross-section is circularly symmetric, the **Abel projection** is
+
+$$
+P(s)=2\int_0^\infty f(\sqrt{s^2+z^2})\,dz
+=2\int_{|s|}^\infty\frac{r f(r)}{\sqrt{r^2-s^2}}\,dr.
+$$
+
+The first form avoids evaluating the singular denominator at the lower limit. To recover the profile from a smooth decaying projection, the inverse is
+
+$$
+f(r)=-\frac{1}{\pi}\int_r^\infty\frac{P'(s)}{\sqrt{s^2-r^2}}\,ds.
+$$
+
+Differentiating noisy measurements amplifies high frequencies. See the [PyAbel numerical integration notes](https://pyabel.readthedocs.io/en/latest/transform_methods/direct.html) for treatment of the endpoint.
+
+For a unit-width Gaussian $f(r)=e^{-r^2/2}$ the projection is $\sqrt{2\pi}e^{-s^2/2}$ and $F(k)=2\pi e^{-k^2/2}$. Compute the projection two ways and compare its one-dimensional transform with the central row of the two-dimensional FFT. The zero-frequency value must equal the integrated brightness, $2\pi$.
+
+<!-- fig-tabset:figure_projection_slice.png -->
+::: {.panel-tabset}
+
+### Figure
+
+<img src="Figure/figure_projection_slice.png" alt="Gaussian projection by a pixel sum and Abel integration, with Fourier and Hankel spectra" width="100%"/>
+
+### Code
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import simpson
+from scipy.special import j0
+
+# Unit-width Gaussian on a centred Cartesian grid.
+n, dx = 512, 1/32
+x = (np.arange(n) - n//2) * dx
+image = np.exp(-(x[:, None]**2 + x[None, :]**2) / 2)
+k = 2 * np.pi * np.fft.rfftfreq(n, dx)
+projection = image.sum(axis=0) * dx
+slice_1d = dx * np.fft.rfft(np.fft.ifftshift(projection))
+slice_2d = dx**2 * np.fft.rfft2(np.fft.ifftshift(image))[0]
+
+r = np.linspace(0, 8, 2001)
+profile = np.exp(-r**2 / 2)
+hankel = 2 * np.pi * simpson(j0(k[:, None] * r) * profile * r, x=r, axis=1)
+exact = 2 * np.pi * np.exp(-k**2 / 2)
+# Evaluate the Abel integral using line-of-sight distance z instead of radius.
+abel = 2 * simpson(np.exp(-(x[:, None]**2 + r**2) / 2), x=r, axis=1)
+print('Projection difference:', abs(projection - abel).max())
+print('Slice difference:', abs(slice_1d - slice_2d).max())
+print('Hankel error below k=5:', abs(hankel - exact)[k < 5].max())
+
+fig, (left, right) = plt.subplots(1, 2, figsize=(9, 3.7), layout='constrained')
+left.plot(x, projection, label='Pixel sum')
+left.plot(x[::12], abel[::12], 'o', mfc='none', label='Abel')
+left.set(xlim=(-4, 4), xlabel='Offset s', ylabel='Line integral')
+right.plot(k, exact, label='Analytic', lw=2)
+right.plot(k, hankel, 'o', mfc='none', ms=8, label='Hankel')
+right.plot(k, slice_1d.real, '+', label='FFT of projection')
+right.set(xlim=(0, 5), xlabel='Angular wavenumber k', ylabel='Transform')
+for ax in (left, right):
+    ax.legend(frameon=False, fontsize=9)
+    ax.grid(alpha=0.2)
+fig.savefig('Figure/figure_projection_slice.png', dpi=180)
+plt.show()
+```
+
+:::
+
+The projection and slice differences are below $10^{-12}$ in this example. The numerical Hankel integral agrees with the analytic spectrum to within $10^{-8}$ for $k<5$. The factors of $dx$ and $dx^2$ convert sums to integrals. Omitting them changes the amplitude when the pixel size changes. Removing `ifftshift` moves the origin and changes the phase.
+
+**Try it.** Set `n = 128` without changing `dx`. The grid now cuts off the Gaussian tails. The two discrete Fourier calculations still agree with one another, even though both disagree with the infinite-domain result.
+
+## Radon projections without circular symmetry
+
+Shift a bright spot away from the centre. A single view now loses its location along the ray. For a unit normal $\mathbf n_\alpha=(\cos\alpha,\sin\alpha)$ and perpendicular unit tangent $\mathbf u_\alpha$, the **Radon transform** records line integrals for many directions,
+
+$$
+R f(\alpha,s)=\int_{-\infty}^{\infty}
+ f(s\mathbf n_\alpha+z\mathbf u_\alpha)\,dz.
+$$
+
+Fourier transforming in $s$ gives $\mathcal F_s[R f](\alpha,k)=F(k\mathbf n_\alpha)$. To see why, substitute the integral above. The rotation has unit Jacobian and $ks=k\mathbf n_\alpha\cdot\mathbf x$. Each view therefore fills one radial line in Fourier space. Circular symmetry makes all the lines equivalent and recovers the Abel case.
+
+Stack projections as columns in a **sinogram**. A point at $(x_0,y_0)$ traces $s=x_0\cos\alpha+y_0\sin\alpha$ as the viewing angle changes. [Filtered backprojection](https://scikit-image.org/docs/stable/auto_examples/transform/plot_radon_transform.html) applies a ramp proportional to $|k|$ before summing views, compensating for the dense sampling near the origin.
+
+<!-- fig-tabset:figure_radon_views.png -->
+::: {.panel-tabset}
+
+### Figure
+
+<img src="Figure/figure_radon_views.png" alt="Two off-axis objects, their sinogram and reconstructions from 12 and 180 views" width="100%"/>
+
+### Code
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+from skimage.transform import radon, iradon
+
+y, x = np.mgrid[-1:1:193j, -1:1:193j]
+disk = x*x + y*y <= 1
+image = (np.exp(-((x + .32)**2 + (y - .17)**2) / .04)
+         + .75 * ((x - .29)**2 + (y + .24)**2 < .15**2)) * disk
+fig, axes = plt.subplots(1, 4, figsize=(10, 3), layout='constrained')
+axes[0].imshow(image, cmap='magma', vmin=0, vmax=1)
+axes[0].set_title('Object')
+errors = []
+for count, ax in zip((12, 180), axes[2:]):
+    angles = np.linspace(0, 180, count, endpoint=False)
+    projections = radon(image, theta=angles, circle=True)
+    recon = iradon(projections, theta=angles, circle=True, filter_name='ramp')
+    errors.append(np.sqrt(np.mean((recon[disk] - image[disk])**2)))
+    ax.imshow(recon, cmap='magma', vmin=0, vmax=1)
+    ax.set_title(f'{count} views')
+axes[1].imshow(projections, cmap='viridis', aspect='auto')
+axes[1].set_title('Sinogram')
+for ax in axes:
+    ax.axis('off')
+print('RMSE inside the disk:', np.round(errors, 4))
+fig.savefig('Figure/figure_radon_views.png', dpi=180)
+plt.show()
+```
+
+:::
+
+The sharp disk produces visible streaks with 12 views. Increasing to 180 views lowers the in-disk RMSE from **0.0821 to 0.0130**. The remaining error includes pixel interpolation. Try a Hann filter in place of the ramp and inspect the edge of the disk. The smoother reconstruction sacrifices fine detail.
+
+## Spherical harmonics for a sky map
+
+A latitude–longitude array has smaller pixels near the poles. A flat 2-D FFT would treat every row as having the same circumference. On the unit sphere use colatitude $\theta$ measured from the north pole and longitude $\phi$. The area element is $d\Omega=\sin\theta\,d\theta\,d\phi$.
+
+The orthonormal **spherical harmonics** $Y_\ell^m$ combine longitude waves $e^{im\phi}$ with associated Legendre functions of $\cos\theta$. Project the field $T$ onto them and reconstruct by summation,
+
+$$
+a_{\ell m}=\int T(\theta,\phi)Y_\ell^{m*}(\theta,\phi)\,d\Omega,
+\qquad T=\sum_{\ell=0}^{\infty}\sum_{m=-\ell}^{\ell}a_{\ell m}Y_\ell^m.
+$$
+
+Degree $\ell$ describes the angular scale. Order $m$ counts longitudinal oscillations relative to the chosen axis. Total power at a degree is $P_\ell=\sum_m |a_{\ell m}|^2$. The [CMB example](gallery/cmb.qmd) uses the average $C_\ell=P_\ell/(2\ell+1)$.
+
+Construct a real map with one zonal mode and one nonzero-order mode. Use Gauss–Legendre quadrature in $\mu=\cos\theta$ so the integration weights already include the latitude factor. [SciPy's sph_harm_y](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.sph_harm_y.html) takes degree, order, colatitude and longitude in that order.
+
+<!-- fig-tabset:figure_sphere_modes.png -->
+::: {.panel-tabset}
+
+### Figure
+
+<img src="Figure/figure_sphere_modes.png" alt="A synthetic spherical field with power at degrees two and five" width="100%"/>
+
+### Code
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.special import sph_harm_y
+
+mu, weights = np.polynomial.legendre.leggauss(48)
+theta = np.arccos(mu[:, None])
+phi = np.linspace(0, 2*np.pi, 96, endpoint=False)[None, :]
+sky = (sph_harm_y(2, 0, theta, phi).real
+       + np.sqrt(2) * 0.5 * sph_harm_y(5, 3, theta, phi).real)
+area = weights[:, None] * (2*np.pi / phi.size)
+power = np.zeros(9)
+restored = np.zeros_like(sky, dtype=complex)
+for ell in range(len(power)):
+    for m in range(-ell, ell + 1):
+        basis = sph_harm_y(ell, m, theta, phi)
+        a = np.sum(area * sky * basis.conj())
+        power[ell] += abs(a)**2
+        restored += a * basis
+print('Power at degrees 2 and 5:', power[[2, 5]])
+print('Largest reconstruction error:', abs(restored - sky).max())
+
+fig = plt.figure(figsize=(9, 3.5), layout='constrained')
+ax = fig.add_subplot(121, projection='mollweide')
+lon = np.linspace(-np.pi, np.pi, phi.size + 1)
+lat = np.arcsin(np.r_[-1, -1 + np.cumsum(weights)[:-1], 1])
+ax.pcolormesh(lon, lat, np.roll(sky, phi.size//2, axis=1), cmap='RdBu_r',
+              vmin=-abs(sky).max(), vmax=abs(sky).max())
+ax.set(xticks=[], yticks=[], title='Field on the sphere')
+ax = fig.add_subplot(122)
+ax.bar(np.arange(len(power)), power, color='#155da5')
+ax.set(xlabel='Degree ℓ', ylabel='Total power at each degree', xticks=range(9))
+fig.savefig('Figure/figure_sphere_modes.png', dpi=180)
+plt.show()
+```
+
+:::
+
+The result has **1.00** unit of power at degree 2 and **0.25** at degree 5. The real component of the $m=3$ harmonic shares its power between orders $+3$ and $-3$, which explains the $\sqrt{2}$ normalization. The sum of the powers is 1.25, equal to the area integral of $|T|^2$.
+
+**Try it.** Stop the expansion at degree 4. The omitted structure has integrated squared error 0.25. A mask on the sky introduces a different problem because the modes cease to be orthogonal over the observed region.

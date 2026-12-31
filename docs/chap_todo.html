@@ -402,6 +402,18 @@ document.addEventListener('DOMContentLoaded', function () {
   </div>
 </li>
         <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./chap9.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Usage Examples</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./chap10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Spectral Transforms</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
  <span class="menu-text">Reference</span>
   </li>
         <li class="sidebar-item">
@@ -432,8 +444,9 @@ document.addEventListener('DOMContentLoaded', function () {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#done" id="toc-done" class="nav-link active" data-scroll-target="#done">Done</a></li>
-  <li><a href="#upcoming" id="toc-upcoming" class="nav-link" data-scroll-target="#upcoming">Upcoming</a></li>
+  <li><a href="#completed-roadmap" id="toc-completed-roadmap" class="nav-link active" data-scroll-target="#completed-roadmap">Completed roadmap</a></li>
+  <li><a href="#recent-additions" id="toc-recent-additions" class="nav-link" data-scroll-target="#recent-additions">Recent additions</a></li>
+  <li><a href="#earlier-work" id="toc-earlier-work" class="nav-link" data-scroll-target="#earlier-work">Earlier work</a></li>
   </ul>
 </nav>
     </div>
@@ -460,8 +473,30 @@ document.addEventListener('DOMContentLoaded', function () {
 </header>
 
 
-<section id="done" class="level2">
-<h2 class="anchored" data-anchor-id="done">Done</h2>
+<section id="completed-roadmap" class="level2">
+<h2 class="anchored" data-anchor-id="completed-roadmap">Completed roadmap</h2>
+<p>The <a href="Data/SOURCES.md" download="SOURCES.md">data sources and preparation notes</a> list the measured inputs and explain how to recreate the compact satellite files.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="">Compare rectangular and Hann windows around <a href="./chap2.html#ecg-leakage">60 Hz interference in a recorded ECG</a> and measure the effect of a notch filter.</label></li>
+<li><label><input type="checkbox" checked="">Measure <a href="./chap5.html#adc-ecg">additional ADC rounding error</a> and test a Poisson model on <a href="./chap5.html#xray-counts">Chandra photon counts</a>.</label></li>
+<li><label><input type="checkbox" checked="">Compare <a href="./chap7.html#ecg-dwt">wavelet denoising errors</a> against a recorded reference with controlled added noise.</label></li>
+<li><label><input type="checkbox" checked="">Estimate a wave normal using <a href="./chap8.html#mms-chorus">PCA, a spectral matrix and SVD on MMS1 data</a>.</label></li>
+<li><label><input type="checkbox" checked="">Add <a href="./chap10.html">Chapter 10</a> on Fourier, Hankel, Radon and Abel transforms and spherical harmonics.</label></li>
+<li><label><input type="checkbox" checked="">Include all notebooks in <a href="https://github.com/jiutongzhao/Time-Series-Data-Analysis/blob/main/.github/workflows/quarto.yml">CI</a> and use <a href="./gallery/exoplanet.html">256 measured velocities for 51 Peg</a>. Every chapter runs offline. Historical cells requiring unavailable observations or services receive syntax checks only.</label></li>
+</ul>
+</section>
+<section id="recent-additions" class="level2">
+<h2 class="anchored" data-anchor-id="recent-additions">Recent additions</h2>
+<ul>
+<li><p><a href="./gallery/space_links.html">Tune a simulated NASA DSN or SpaceX Starlink receiver</a> and compare <a href="./chap6.html#matched-filter">matched filtering in white and colored noise</a>.</p></li>
+<li><p><a href="./chap9.html">Chapter 9</a> measures the GW150914 arrival delay from two detector records. Both files and the notebook are available on the chapter page.</p></li>
+<li><p><a href="./chap4.html#gibbs-phenomenon">Chapter 4</a> measures overshoot at a square-wave edge. <a href="./chap5.html#mei-ar1">Chapter 5</a> checks an AR(1) fit against 135 years of the Multivariate ENSO Index.</p></li>
+<li><p>The <a href="./chap0_preface.html#hear-the-frequency">preface</a> now has an adjustable tone and waveform. The <a href="./gallery.html">gallery</a> lists all 30 examples, including windowing, sensor fusion and STFT versus CWT.</p></li>
+<li><p>The gearbox, CMB and image compression figures are available in the gallery. The site build now checks local links and runs selected numerical examples.</p></li>
+</ul>
+</section>
+<section id="earlier-work" class="level2">
+<h2 class="anchored" data-anchor-id="earlier-work">Earlier work</h2>
 <ul class="task-list">
 <li><label><input type="checkbox" checked="">Add a practical example for cepstrum (gear-box fault detection) — <code>chap3.qmd</code>, <code>chap3.ipynb</code>. (2026-05-09)</label></li>
 <li><label><input type="checkbox" checked="">Add an example for the Wiener–Khinchin theorem (synthetic 1-D CMB-style power spectrum) — <code>chap3.qmd</code>, <code>chap3.ipynb</code>. (2026-05-09)</label></li>
@@ -469,24 +504,6 @@ document.addEventListener('DOMContentLoaded', function () {
 <li><label><input type="checkbox" checked="">Reorganise the per-chapter notebooks: each <code>chap*.ipynb</code> is now a self-contained tutorial with prose lifted from <code>docs/chap*.md</code> interleaved with the figure-generating code. (2026-05-09)</label></li>
 <li><label><input type="checkbox" checked="">Migrate the published site from Docsify to Quarto (cleaner LaTeX rendering, native <code>.qmd</code> / <code>.ipynb</code> rendering, <code>lumen</code> theme). (2026-05-09)</label></li>
 </ul>
-</section>
-<section id="upcoming" class="level2">
-<h2 class="anchored" data-anchor-id="upcoming">Upcoming</h2>
-<ol type="1">
-<li><strong>Pair every core concept with a real-world example.</strong> Several concepts are still taught with synthetic sine waves only; replace or supplement each with a worked example on real data, in the spirit of the Gallery. Priority gaps:
-<ul>
-<li><strong>Ch.2</strong> — windowing / spectral leakage on 50/60 Hz power-line interference in an ECG/EEG trace.</li>
-<li><strong>Ch.4</strong> — Gibbs phenomenon on an actual discontinuity (square wave / seismic P-wave onset); the current example uses a smooth multi-tone signal and does not show the overshoot.</li>
-<li><strong>Ch.5</strong> — AR(1) on a real climate/financial series; quantization &amp; shot noise on real ADC / photon-counting data.</li>
-<li><strong>Ch.7</strong> — STFT/CWT on seismic or speech data; DWT denoising on EEG/ECG instead of a synthetic sinusoid.</li>
-<li><strong>Ch.8</strong> — an end-to-end PCA → spectral-matrix → SVD → wave-vector/polarization pipeline on real magnetometer data (Cluster / Arase).</li>
-</ul></li>
-<li>Cover the related Fourier / Hankel / Radon / Abel transforms and spherical harmonics in a dedicated chapter.</li>
-<li>End-to-end runnable test of every chapter notebook in CI.</li>
-<li>Flesh out chapter 9 — <em>Usage Examples</em> — with one or two end-to-end physics case studies.</li>
-<li>Generate the new figures locally (<code>figure_cepstrum_gearbox.png</code>, <code>figure_wk_cmb.png</code>, <code>figure_dwt_image_compression.png</code>) by re-executing the relevant notebooks, then commit the PNGs to <code>Figure/</code>.</li>
-</ol>
-<p><em>Lastly updated on 9th May 2026.</em></p>
 
 
 </section>
@@ -1080,8 +1097,7 @@ document.addEventListener("dblclick", function (e) {
 </script>
 <!-- Click-to-zoom lightbox for all content images.
      Wheel / pinch / double-click to zoom, drag to pan, Esc to close.
-     For figure_*.png a "view code" button lazy-loads js/figure_code_map.js
-     (~200 KB, only on first use) and shows the generating notebook cell. -->
+     On first zoom, load js/figure_code_map.js and offer code for mapped figures. -->
 <script>
 (function () {
   "use strict";
@@ -1107,7 +1123,7 @@ document.addEventListener("dblclick", function (e) {
     var s = document.createElement("script");
     s.src = SITE_ROOT + "js/figure_code_map.js";
     s.onload = s.onerror = function () {
-      mapState = 2;
+      mapState = window.__figureCodeMap ? 2 : 0;
       mapCbs.forEach(function (f) { f(); });
       mapCbs = [];
     };
@@ -1120,6 +1136,7 @@ document.addEventListener("dblclick", function (e) {
 
   /* ---------- overlay ---------- */
   var overlay, stage, pic, caption, codeBtn, copyBtn, codePanel, codeSrc, codeBody;
+  var opener;
   var scale = 1, tx = 0, ty = 0, fitW = 0, fitH = 0;
   var pointers = new Map(), pinchDist = 0;
   // pointer capture retargets the post-drag click to the stage; this flag
@@ -1130,6 +1147,9 @@ document.addEventListener("dblclick", function (e) {
     if (overlay) return;
     overlay = document.createElement("div");
     overlay.className = "lb-overlay hidden";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Figure viewer");
     overlay.innerHTML =
       '<div class="lb-toolbar">' +
       '<span class="lb-caption"></span>' +
@@ -1158,7 +1178,14 @@ document.addEventListener("dblclick", function (e) {
       if (e.target === stage) close();               // click beside the image
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !overlay.classList.contains("hidden")) close();
+      if (overlay.classList.contains("hidden")) return;
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        var buttons = Array.from(overlay.querySelectorAll("button")).filter(b => b.offsetWidth);
+        var next = buttons.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
+        buttons[(next + buttons.length) % buttons.length].focus();
+        e.preventDefault();
+      }
     });
 
     stage.addEventListener("wheel", onWheel, { passive: false });
@@ -1285,38 +1312,38 @@ document.addEventListener("dblclick", function (e) {
       codeBtn.innerHTML = "&lt;/&gt; view code";
       return;
     }
-    var name = basename(pic.src);
-    loadMap(function () {
-      var entry = (window.__figureCodeMap || {})[name];
-      if (entry) {
-        codeSrc.textContent = entry.notebook + " · cell " + entry.cell;
-        codeBody.textContent = entry.code;
-        copyBtn.style.display = "";
-      } else {
-        codeSrc.textContent = "no source recorded";
-        codeBody.textContent = "# No generating code found for this figure.";
-        copyBtn.style.display = "none";
-      }
-      codePanel.classList.remove("hidden");
-      codeBtn.innerHTML = "↩ back to image";
-    });
+    var entry = window.__figureCodeMap[basename(pic.src)];
+    codeSrc.textContent = entry.source || entry.notebook + " · cell " + entry.cell;
+    codeBody.textContent = entry.code;
+    copyBtn.style.display = "";
+    codePanel.classList.remove("hidden");
+    codePanel.scrollTop = 0;
+    codeBtn.innerHTML = "↩ back to image";
   }
 
   /* ---------- open / close ---------- */
   function open(img) {
     build();
+    opener = img;
     codePanel.classList.add("hidden");
     copyBtn.style.display = "none";
     codeBtn.innerHTML = "&lt;/&gt; view code";
     suppressClose = false;
     var name = basename(img.currentSrc || img.src);
-    codeBtn.style.display = /^figure_.+\.(png|jpe?g|gif|svg)$/i.test(name) ? "" : "none";
+    codeBtn.style.display = "none";
+    loadMap(function () {
+      if (opener === img && (window.__figureCodeMap || {})[name]) {
+        codeBtn.style.display = "";
+      }
+    });
     caption.textContent = img.getAttribute("alt") || name;
+    pic.alt = caption.textContent;
     pointers.clear();
     pic.style.transform = "";
     pic.src = img.currentSrc || img.src;
     overlay.classList.remove("hidden");
     document.documentElement.style.overflow = "hidden";
+    overlay.querySelector(".lb-close").focus();
     if (pic.complete && pic.naturalWidth) fit();
     else pic.onload = fit;
   }
@@ -1324,7 +1351,9 @@ document.addEventListener("dblclick", function (e) {
   function close() {
     overlay.classList.add("hidden");
     document.documentElement.style.overflow = "";
-    pic.src = "";
+    pic.removeAttribute("src");
+    opener.focus({preventScroll: true});
+    opener = null;
   }
 
   /* ---------- attach to content images ---------- */
@@ -1333,6 +1362,15 @@ document.addEventListener("dblclick", function (e) {
       if (img.closest("a") || img.closest("nav") || img.closest(".hero")) return;
       if (img.classList.contains("no-zoom")) return;
       img.classList.add("lb-zoomable");
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-label", "Zoom " + (img.alt || basename(img.src)));
+      img.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open(img);
+        }
+      });
       img.addEventListener("click", function (e) {
         e.preventDefault();
         open(img);

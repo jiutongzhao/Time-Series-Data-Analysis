@@ -1,0 +1,106 @@
+---
+title: "Space links beneath the noise"
+subtitle: "NASA Deep Space Network ranging and SpaceX Starlink frame timing"
+---
+
+A spacecraft signal arrives 15 dB below the noise. Its timing is uncertain and motion shifts its frequency. Can you recover both from one short recording?
+
+## Try the receiver
+
+The white ring marks the largest correlation. The two settings use **simulated complex baseband samples** and the same invented binary sequence. All processing runs locally. The timing, frequencies and sampling rates are illustrative. No live telemetry, mission waveforms or subscriber traffic are used.
+
+```{=html}
+{{< include ../_includes/space-link.html >}}
+```
+
+1. **Lose the signal.** Leave the DSN preset at −15 dB and turn off Doppler search. The receiver tests only 0 Hz. Six complete phase rotations during a one-second integration cancel the signal at the correct delay.
+2. **Find it again.** Restore the frequency search. Look for the circled peak at sample 73 and +6 Hz. Reduce integration to 64 samples. Each fourfold increase in length adds about 6 dB of expected coherent gain at the correct frequency.
+3. **Change orbit.** Reset, then select SpaceX Starlink. The same 1,024 samples now span 15.625 ms. Look for sample 37 at −768 Hz. Try fresh noise realizations and watch the peak height vary.
+4. **Check for false alarms.** Turn the signal off and click **New noise**. There is always a brightest cell. The receiver also needs evidence that the peak exceeds a noise-only threshold.
+
+## What the delay means
+
+**NASA Deep Space Network.** A ground station times a signal sent to a spacecraft and returned to Earth. The [JPL ranging handbook](https://deepspace.jpl.nasa.gov/dsndocs/810-005/214/214B.pdf) describes the actual measurement. A receiver predicts the long round trip and searches a small interval around that prediction. In this model the predicted 1,200 s return is centred at sample 64. The correction is
+
+$$
+\Delta t=\frac{k-64}{f_s},\qquad \Delta R=\frac{c\,\Delta t}{2}.
+$$
+
+At sample 73 the extra delay is 8.79 ms. The inferred range correction is about **+1,317 km**. The factor of two accounts for both legs. This coarse grid omits motion during propagation, atmospheric delays and transponder calibration. See [NASA's description of deep-space ranging](https://ntrs.nasa.gov/citations/20080045908) for the operational challenges.
+
+**SpaceX Starlink.** The one-way receiver looks for a known synchronization pattern in a low-Earth-orbit downlink. [Published measurements of Starlink's Ku-band downlink](https://radionavlab.ae.utexas.edu/wp-content/uploads/starlink_structure.pdf) describe the synchronization structure of its OFDM frames. Our simpler signal isolates timing and residual frequency. Sample 37 means **412 µs early** relative to sample 64. Clock offset and transmit timing affect that observation. It cannot by itself yield the two-way range above.
+
+## How the search works
+
+A [matched filter](../chap6.qmd#matched-filter) adds contributions coherently. For each trial frequency $f$, rotate the samples in the opposite direction before correlating with the first $N$ chips of the code $s$,
+
+$$
+P(k,f)=\frac{1}{N}\left|\sum_{n=0}^{N-1}
+x[k+n]\,s^*[n]\,e^{-2\pi i f(k+n)/f_s}\right|^2.
+$$
+
+Each code chip is $+1$ or $-1$. The simulated noise has independent Gaussian quadratures and unit mean complex power. Under noise alone, each cell's normalized power has an exponential distribution with mean one. A union bound over $L$ cells gives
+
+$$
+\Pr\!\left(\max_{k,f}P(k,f)\ge u\right)\le L e^{-u}.
+$$
+
+Setting $u=\ln(L/0.01)$ bounds the false-alarm probability by 1% for **one search** under this model, even when nearby trials are correlated. With 129 delays and 41 frequencies the threshold is about 11.2 dB. Switching off Doppler search leaves 129 trials. For colored noise, [whiten both inputs](../chap6.qmd#matched-color) and check the threshold on quiet records.
+
+## Reproduce the two presets
+
+The default browser seed and this Python example use the same sequence generator. The display clips colors at −8 and 17 dB. Detection uses the full precision of the linear power.
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.signal import correlate
+
+def search(fs, start, shift, snr=-15, n=1024, seed=18, compensate=True):
+    # Same deterministic chips and complex Gaussian noise as the browser.
+    state = 18
+    def uniform():
+        nonlocal state
+        state = (1664525 * state + 1013904223) % 2**32
+        return (state + 0.5) / 2**32
+
+    code = np.array([1 if uniform() > 0.5 else -1 for _ in range(1024)])
+    state = seed
+    for _ in range(1024):
+        uniform()
+    x = np.array([np.sqrt(-np.log(uniform())) * np.exp(2j*np.pi*uniform())
+                  for _ in range(1152)])
+    t = np.arange(x.size) / fs
+    x[start:start+1024] += 10**(snr/20) * code * np.exp(2j*np.pi*shift*t[start:start+1024])
+    offsets = np.arange(-20, 21) * fs/1024 if compensate else np.array([0])
+    power = []
+    for f in offsets:
+        mixed = x * np.exp(-2j*np.pi*f*t)
+        z = correlate(mixed[:128+n], code[:n], mode='valid')
+        power.append(abs(z)**2 / n)
+    power = np.array(power)
+    row, lag = np.unravel_index(power.argmax(), power.shape)
+    threshold = np.log(power.size / 0.01)
+    return lag, offsets[row], power, threshold
+
+fig, panels = plt.subplots(1, 2, figsize=(9, 3.8), layout='constrained')
+links = [('Deep space', 1024, 73, 6), ('Low Earth orbit', 65536, 37, -768)]
+for ax, (name, fs, start, shift) in zip(panels, links):
+    lag, hz, power, threshold = search(fs, start, shift)
+    print(name, lag, hz, 10*np.log10(power.max()), power.max() > threshold)
+    half = 20.5 * fs/1024
+    im = ax.imshow(10*np.log10(power), extent=(-0.5, 128.5, -half, half),
+                   origin='lower', aspect='auto', cmap='magma', vmin=-8, vmax=17)
+    ax.scatter(lag, hz, s=115, edgecolors='cyan', facecolors='none')
+    ax.set(title=name, xlabel='Delay (samples)', ylabel='Residual Doppler (Hz)')
+fig.colorbar(im, ax=panels, label='Matched power (dB)')
+fig.savefig('Figure/figure_space_links.png', dpi=180)
+plt.show()
+
+```
+
+![The two simulated delay–Doppler searches with the winning cells circled](../Figure/figure_space_links.png)
+
+With the default noise, the peaks are **14.69 dB** and **17.03 dB**. Try changing the injected frequency to 6.5 Hz, halfway between two bins. Compare the peak loss with the on-grid result, then halve the frequency step. A finer search also increases the number of trials.
+
+[Compare with GPS code acquisition](gps_acquisition.qmd) or [return to the gallery](../gallery.qmd).

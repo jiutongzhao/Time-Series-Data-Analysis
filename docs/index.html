@@ -402,6 +402,18 @@ document.addEventListener('DOMContentLoaded', function () {
   </div>
 </li>
         <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./chap9.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Usage Examples</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="./chap10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Spectral Transforms</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
  <span class="menu-text">Reference</span>
   </li>
         <li class="sidebar-item">
@@ -438,6 +450,10 @@ document.addEventListener('DOMContentLoaded', function () {
 <style>
 /* landing page only: widen the reading column so the grids can breathe */
 main.content { max-width: 62rem; }
+@media (min-width: 901px) {
+  main.content .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  main.content .gallery-card-img { aspect-ratio: 2 / 1; object-position: center; }
+}
 </style>
 <div class="hero">
 <img src="Figure/figure_icon.png" class="hero-logo" alt="logo">
@@ -445,7 +461,7 @@ main.content { max-width: 62rem; }
 Practical Spectral Analysis<br><span class="hero-accent">with Python</span>
 </h1>
 <p class="hero-tag">
-See it. Hear it. Compute it. A hands-on guide to signals and spectra — every concept demonstrated on real data, every figure backed by runnable code.
+See it. Hear it. Compute it. A hands-on guide to signals and spectra — with real measurements, interactive figures and Python examples.
 </p>
 <div class="hero-actions">
 <p><a class="hero-btn hero-btn-primary" href="./chap0_preface.html">Start reading →</a> <a class="hero-btn hero-btn-ghost" href="./gallery.html">Browse the gallery</a></p>
@@ -456,13 +472,13 @@ Jiutong Zhao · open source · content CC BY 4.0 · code MIT
 </div>
 <div class="stat-strip">
 <div class="stat">
-<span class="stat-num">8</span><span class="stat-label">chapters</span>
+<span class="stat-num">10</span><span class="stat-label">chapters</span>
 </div>
 <div class="stat">
-<span class="stat-num">25</span><span class="stat-label">worked examples</span>
+<span class="stat-num">30</span><span class="stat-label">worked examples</span>
 </div>
 <div class="stat">
-<span class="stat-num">120+</span><span class="stat-label">figures with code</span>
+<span class="stat-num">90+</span><span class="stat-label">illustrations</span>
 </div>
 <div class="stat">
 <span class="stat-num">▶</span><span class="stat-label">audio · video · animation</span>
@@ -480,7 +496,7 @@ Jiutong Zhao · open source · content CC BY 4.0 · code MIT
 Code-first
 </div>
 <p class="feat-desc">
-Every figure is reproducible — click any plot to see the exact source that made it, or open the companion notebooks.
+Open a plot to inspect it. Where source code is available, use the code button to copy it into your notebook.
 </p>
 </div>
 <div class="feat-card">
@@ -491,7 +507,7 @@ Every figure is reproducible — click any plot to see the exact source that mad
 Real data
 </div>
 <p class="feat-desc">
-LIGO strain, CMB sky maps, Arase spacecraft waveforms, earthquakes, sunspots, piano strings, bird song — not toy sinusoids.
+LIGO strain, CMB sky maps, Arase spacecraft waveforms, earthquakes, sunspots, piano strings, and bird song.
 </p>
 </div>
 <div class="feat-card">
@@ -509,10 +525,22 @@ Hear the missing fundamental, a voice rebuilt from a magnitude-only spectrogram,
 </section>
 <section id="from-the-gallery" class="level2">
 <h2 class="anchored" data-anchor-id="from-the-gallery">From the gallery</h2>
-<p>Three of the twenty-five end-to-end examples — real data, working code, and the resulting figure:</p>
+<p>Try the interactive receiver or explore three more examples with Python code and plots.</p>
 <div class="gallery-grid">
 <div class="gallery-card">
-<a href="./gallery/gravitational_waves.html"> <img class="gallery-card-img" src="Figure/covers/gravitational_waves.png" alt="GW150914 wavelet Q-scan">
+<a href="./gallery/space_links.html"> <img class="gallery-card-img" src="Figure/covers/space_links.svg" alt="A tracking dish, spacecraft and the two-way radio path"></a>
+<div class="gallery-card-body">
+<div class="gallery-card-title">
+NASA DSN &amp; SpaceX Starlink
+</div>
+<p class="gallery-card-desc">
+Tune a simulated receiver to find a spacecraft below the noise. Recover a deep-space range correction or a low-orbit frame offset.
+</p>
+<p><span class="gallery-card-tag">Ch.6 · Interactive matched filter</span></p>
+</div>
+</div>
+<div class="gallery-card">
+<a href="./gallery/gravitational_waves.html"> <img class="gallery-card-img" src="Figure/covers/gravitational_waves.png" alt="GW150914 wavelet Q-scan"></a>
 <div class="gallery-card-body">
 <div class="gallery-card-title">
 Gravitational Waves (GW150914)
@@ -522,10 +550,9 @@ Morlet-wavelet Q-scan of LIGO’s first detection — the black-hole inspiral ch
 </p>
 <p><span class="gallery-card-tag">Ch.7 · CWT</span></p>
 </div>
-</a><p><a href="./gallery/gravitational_waves.html"></a></p>
 </div>
 <div class="gallery-card">
-<a href="./gallery/cmb.html"> <img class="gallery-card-img" src="Figure/covers/cmb.png" alt="Cosmic Microwave Background">
+<a href="./gallery/cmb.html"> <img class="gallery-card-img" src="Figure/covers/cmb.png" alt="Cosmic Microwave Background"></a>
 <div class="gallery-card-body">
 <div class="gallery-card-title">
 Cosmic Microwave Background
@@ -535,10 +562,9 @@ The Wiener–Khinchin theorem on the sphere: recovering the CMB acoustic-peak po
 </p>
 <p><span class="gallery-card-tag">Ch.3 · Angular Power Spectrum</span></p>
 </div>
-</a><p><a href="./gallery/cmb.html"></a></p>
 </div>
 <div class="gallery-card">
-<a href="./gallery/sound_localization.html"> <img class="gallery-card-img" src="Figure/covers/sound_localization.png" alt="Binaural sound localization">
+<a href="./gallery/sound_localization.html"> <img class="gallery-card-img" src="Figure/covers/sound_localization.png" alt="Binaural sound localization"></a>
 <div class="gallery-card-body">
 <div class="gallery-card-title">
 Hearing Direction (ITD &amp; ILD)
@@ -548,22 +574,21 @@ A voice walks left↔︎right in your headphones while STFT difference spectra s
 </p>
 <p><span class="gallery-card-tag">Ch.8 · Cross-Spectral Phase</span></p>
 </div>
-</a><p><a href="./gallery/sound_localization.html"></a></p>
 </div>
 </div>
 <p class="gallery-more">
-<a href="./gallery.html">Browse all 25 examples →</a>
+<a href="./gallery.html">Browse all 30 examples →</a>
 </p>
 </section>
 <section id="the-chapters" class="level2">
 <h2 class="anchored" data-anchor-id="the-chapters">The chapters</h2>
 <div class="chap-grid">
-<p><a class="chap-card" href="./chap1.html"><span class="chap-num">1</span><span class="chap-name">Data Initialization</span><span class="chap-desc">sampling, aliasing &amp; the Nyquist theorem, timestamps</span></a> <a class="chap-card" href="./chap2.html"><span class="chap-num">2</span><span class="chap-name">Frequency Domain</span><span class="chap-desc">the DFT, spectral peaks, Lomb–Scargle, the cepstrum</span></a> <a class="chap-card" href="./chap3.html"><span class="chap-num">3</span><span class="chap-name">Power Spectral Density</span><span class="chap-desc">Welch’s method, Wiener–Khinchin, windowing</span></a> <a class="chap-card" href="./chap4.html"><span class="chap-num">4</span><span class="chap-name">More about FFT</span><span class="chap-desc">fast algorithms, convolution, solving PDEs spectrally</span></a> <a class="chap-card" href="./chap5.html"><span class="chap-num">5</span><span class="chap-name">Noise</span><span class="chap-desc">white to red: coloured noise, power laws, significance</span></a> <a class="chap-card" href="./chap6.html"><span class="chap-num">6</span><span class="chap-name">Signal Processing</span><span class="chap-desc">filter design, Hilbert transform, decimation</span></a> <a class="chap-card" href="./chap7.html"><span class="chap-num">7</span><span class="chap-name">Time-Frequency Analysis</span><span class="chap-desc">STFT, wavelets, phase retrieval, DWT denoising</span></a> <a class="chap-card" href="./chap8.html"><span class="chap-num">8</span><span class="chap-name">Multi-Channel Signals</span><span class="chap-desc">coherence, cross-spectral phase, SVD wave analysis</span></a> <a class="chap-card" href="./chap10_appendix.html"><span class="chap-num">A</span><span class="chap-name">Appendix &amp; Reference</span><span class="chap-desc">naming conventions, cheat sheets, further reading</span></a></p>
+<p><a class="chap-card" href="./chap1.html"><span class="chap-num">1</span><span class="chap-name">Data Initialization</span><span class="chap-desc">sampling, aliasing &amp; the Nyquist theorem, timestamps</span></a> <a class="chap-card" href="./chap2.html"><span class="chap-num">2</span><span class="chap-name">Frequency Domain</span><span class="chap-desc">the DFT, spectral peaks, Lomb–Scargle, the cepstrum</span></a> <a class="chap-card" href="./chap3.html"><span class="chap-num">3</span><span class="chap-name">Power Spectral Density</span><span class="chap-desc">Welch’s method, Wiener–Khinchin, windowing</span></a> <a class="chap-card" href="./chap4.html"><span class="chap-num">4</span><span class="chap-name">More about FFT</span><span class="chap-desc">fast algorithms, convolution, solving PDEs spectrally</span></a> <a class="chap-card" href="./chap5.html"><span class="chap-num">5</span><span class="chap-name">Noise</span><span class="chap-desc">white to red: coloured noise, power laws, significance</span></a> <a class="chap-card" href="./chap6.html"><span class="chap-num">6</span><span class="chap-name">Signal Processing</span><span class="chap-desc">matched filtering, spacecraft links, Hilbert transform, decimation</span></a> <a class="chap-card" href="./chap7.html"><span class="chap-num">7</span><span class="chap-name">Time-Frequency Analysis</span><span class="chap-desc">STFT, wavelets, phase retrieval, DWT denoising</span></a> <a class="chap-card" href="./chap8.html"><span class="chap-num">8</span><span class="chap-name">Multi-Channel Signals</span><span class="chap-desc">coherence, cross-spectral phase, SVD wave analysis</span></a> <a class="chap-card" href="./chap9.html"><span class="chap-num">9</span><span class="chap-name">Usage Examples</span><span class="chap-desc">measure the time delay between two LIGO detectors</span></a> <a class="chap-card" href="./chap10.html"><span class="chap-num">10</span><span class="chap-name">Spectral Transforms and Geometry</span><span class="chap-desc">radial spectra, tomographic reconstruction, spherical harmonics</span></a> <a class="chap-card" href="./chap10_appendix.html"><span class="chap-num">A</span><span class="chap-name">Appendix &amp; Reference</span><span class="chap-desc">naming conventions, cheat sheets, further reading</span></a></p>
 </div>
 </section>
 <section id="how-to-read-this-book" class="level2">
 <h2 class="anchored" data-anchor-id="how-to-read-this-book">How to read this book</h2>
-<p>Each chapter pairs prose and mathematics with executable Python. Figures are interactive — <strong>click any figure to view the code that generated it</strong>. Examples that make sound come with the audio embedded, so you can verify claims with your own ears. If you want to run things yourself, the companion Jupyter notebooks contain every figure-generating cell, using only standard libraries: <code>numpy</code>, <code>scipy</code>, <code>matplotlib</code>, <code>pywavelets</code>, and friends.</p>
+<p>Click a figure to zoom in. Use <strong>view code</strong> on supported plots or follow the Code tabs in each chapter. To run an example locally, start in the repository root so that Python can find the files in <code>Data/</code>. <a href="./chap9.html">Chapter 9</a> includes a downloadable notebook and both input records. <a href="./chap10.html">Chapter 10</a> includes three experiments that generate their own inputs.</p>
 <p>New here? Begin with the <a href="./chap0_preface.html">Preface</a> for the roadmap, or jump straight into <a href="./chap1.html">Chapter 1</a> — the sampling theorem is where every measured signal begins.</p>
 
 
@@ -1158,8 +1183,7 @@ document.addEventListener("dblclick", function (e) {
 </script>
 <!-- Click-to-zoom lightbox for all content images.
      Wheel / pinch / double-click to zoom, drag to pan, Esc to close.
-     For figure_*.png a "view code" button lazy-loads js/figure_code_map.js
-     (~200 KB, only on first use) and shows the generating notebook cell. -->
+     On first zoom, load js/figure_code_map.js and offer code for mapped figures. -->
 <script>
 (function () {
   "use strict";
@@ -1185,7 +1209,7 @@ document.addEventListener("dblclick", function (e) {
     var s = document.createElement("script");
     s.src = SITE_ROOT + "js/figure_code_map.js";
     s.onload = s.onerror = function () {
-      mapState = 2;
+      mapState = window.__figureCodeMap ? 2 : 0;
       mapCbs.forEach(function (f) { f(); });
       mapCbs = [];
     };
@@ -1198,6 +1222,7 @@ document.addEventListener("dblclick", function (e) {
 
   /* ---------- overlay ---------- */
   var overlay, stage, pic, caption, codeBtn, copyBtn, codePanel, codeSrc, codeBody;
+  var opener;
   var scale = 1, tx = 0, ty = 0, fitW = 0, fitH = 0;
   var pointers = new Map(), pinchDist = 0;
   // pointer capture retargets the post-drag click to the stage; this flag
@@ -1208,6 +1233,9 @@ document.addEventListener("dblclick", function (e) {
     if (overlay) return;
     overlay = document.createElement("div");
     overlay.className = "lb-overlay hidden";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Figure viewer");
     overlay.innerHTML =
       '<div class="lb-toolbar">' +
       '<span class="lb-caption"></span>' +
@@ -1236,7 +1264,14 @@ document.addEventListener("dblclick", function (e) {
       if (e.target === stage) close();               // click beside the image
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !overlay.classList.contains("hidden")) close();
+      if (overlay.classList.contains("hidden")) return;
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        var buttons = Array.from(overlay.querySelectorAll("button")).filter(b => b.offsetWidth);
+        var next = buttons.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
+        buttons[(next + buttons.length) % buttons.length].focus();
+        e.preventDefault();
+      }
     });
 
     stage.addEventListener("wheel", onWheel, { passive: false });
@@ -1363,38 +1398,38 @@ document.addEventListener("dblclick", function (e) {
       codeBtn.innerHTML = "&lt;/&gt; view code";
       return;
     }
-    var name = basename(pic.src);
-    loadMap(function () {
-      var entry = (window.__figureCodeMap || {})[name];
-      if (entry) {
-        codeSrc.textContent = entry.notebook + " · cell " + entry.cell;
-        codeBody.textContent = entry.code;
-        copyBtn.style.display = "";
-      } else {
-        codeSrc.textContent = "no source recorded";
-        codeBody.textContent = "# No generating code found for this figure.";
-        copyBtn.style.display = "none";
-      }
-      codePanel.classList.remove("hidden");
-      codeBtn.innerHTML = "↩ back to image";
-    });
+    var entry = window.__figureCodeMap[basename(pic.src)];
+    codeSrc.textContent = entry.source || entry.notebook + " · cell " + entry.cell;
+    codeBody.textContent = entry.code;
+    copyBtn.style.display = "";
+    codePanel.classList.remove("hidden");
+    codePanel.scrollTop = 0;
+    codeBtn.innerHTML = "↩ back to image";
   }
 
   /* ---------- open / close ---------- */
   function open(img) {
     build();
+    opener = img;
     codePanel.classList.add("hidden");
     copyBtn.style.display = "none";
     codeBtn.innerHTML = "&lt;/&gt; view code";
     suppressClose = false;
     var name = basename(img.currentSrc || img.src);
-    codeBtn.style.display = /^figure_.+\.(png|jpe?g|gif|svg)$/i.test(name) ? "" : "none";
+    codeBtn.style.display = "none";
+    loadMap(function () {
+      if (opener === img && (window.__figureCodeMap || {})[name]) {
+        codeBtn.style.display = "";
+      }
+    });
     caption.textContent = img.getAttribute("alt") || name;
+    pic.alt = caption.textContent;
     pointers.clear();
     pic.style.transform = "";
     pic.src = img.currentSrc || img.src;
     overlay.classList.remove("hidden");
     document.documentElement.style.overflow = "hidden";
+    overlay.querySelector(".lb-close").focus();
     if (pic.complete && pic.naturalWidth) fit();
     else pic.onload = fit;
   }
@@ -1402,7 +1437,9 @@ document.addEventListener("dblclick", function (e) {
   function close() {
     overlay.classList.add("hidden");
     document.documentElement.style.overflow = "";
-    pic.src = "";
+    pic.removeAttribute("src");
+    opener.focus({preventScroll: true});
+    opener = null;
   }
 
   /* ---------- attach to content images ---------- */
@@ -1411,6 +1448,15 @@ document.addEventListener("dblclick", function (e) {
       if (img.closest("a") || img.closest("nav") || img.closest(".hero")) return;
       if (img.classList.contains("no-zoom")) return;
       img.classList.add("lb-zoomable");
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-label", "Zoom " + (img.alt || basename(img.src)));
+      img.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open(img);
+        }
+      });
       img.addEventListener("click", function (e) {
         e.preventDefault();
         open(img);

@@ -1,0 +1,74 @@
+<div class="tone-demo">
+  <div class="tone-controls">
+    <label for="tone-hz">Frequency</label>
+    <output for="tone-hz" id="tone-value"></output>
+  </div>
+  <input id="tone-hz" type="range" min="100" max="1000" step="10" value="200">
+  <svg viewBox="0 0 600 126" role="img" aria-label="Sine wave over ten milliseconds">
+    <path d="M0 63H600 M150 4V122 M300 4V122 M450 4V122" stroke="var(--rule)" />
+    <path id="tone-wave" fill="none" stroke="currentColor" stroke-width="2.5" />
+  </svg>
+  <div class="tone-controls"><span>0 ms</span><span>5 ms</span><span>10 ms</span></div>
+  <div class="tone-controls">
+    <button class="btn btn-primary" type="button" id="tone-play">Play for 3 s</button>
+    <span id="tone-period"></span>
+  </div>
+  <div role="status" id="tone-status"></div>
+</div>
+<script>
+(() => {
+  const slider = document.getElementById('tone-hz');
+  const button = document.getElementById('tone-play');
+  const status = document.getElementById('tone-status');
+  let context, oscillator;
+  function draw() {
+    const hz = slider.valueAsNumber;
+    slider.setAttribute('aria-valuetext', hz + ' Hz');
+    document.getElementById('tone-value').value = hz + ' Hz';
+    document.getElementById('tone-period').textContent = 'Period ' + (1000 / hz).toFixed(2) + ' ms';
+    const points = Array.from({length: 601}, (_, x) =>
+      x + ',' + (63 - 53 * Math.sin(2 * Math.PI * hz * x / 60000)).toFixed(2));
+    document.getElementById('tone-wave').setAttribute('d', 'M' + points.join('L'));
+    if (oscillator) oscillator.frequency.setTargetAtTime(hz, context.currentTime, 0.01);
+  }
+  function stop() {
+    if (oscillator) oscillator.stop();
+  }
+  slider.addEventListener('input', draw);
+  button.addEventListener('click', async () => {
+    if (oscillator) return stop();
+    button.disabled = true;
+    try {
+      context ??= new AudioContext();
+      await context.resume();
+      if (document.hidden) return;
+      const gain = context.createGain();
+      const now = context.currentTime;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.03);
+      gain.gain.setValueAtTime(0.045, now + 2.95);
+      gain.gain.linearRampToValueAtTime(0, now + 3);
+      oscillator = context.createOscillator();
+      oscillator.frequency.value = slider.valueAsNumber;
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.onended = () => {
+        oscillator.disconnect();
+        gain.disconnect();
+        oscillator = null;
+        button.textContent = 'Play for 3 s';
+      };
+      oscillator.start(now);
+      oscillator.stop(now + 3);
+      button.textContent = 'Stop';
+      status.textContent = '';
+    } catch {
+      oscillator = null;
+      status.textContent = 'Audio unavailable. You can still adjust the waveform.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  draw();
+})();
+</script>

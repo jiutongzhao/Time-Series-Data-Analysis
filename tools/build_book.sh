@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the Quarto site (configured by ../_quarto.yml).
 #
-#   bash tools/build_book.sh                       # static render -> _build/html/
+#   bash tools/build_book.sh                       # static render -> docs/
 #   bash tools/build_book.sh --preview             # full-site dev server, live reload
 #   bash tools/build_book.sh --preview chap3.qmd   # preview ONE file (fast)
 #   bash tools/build_book.sh --clean               # wipe _build/ and freeze cache
@@ -35,7 +35,7 @@ case "${1-}" in
         # manually in your host browser.
         if [[ -n "${2-}" ]]; then
             # Single-file preview is dramatically faster: only re-renders
-            # the file you're editing, ignores the other 11 chapters.
+            # the file you're editing, skips the other pages.
             exec quarto preview "$2" --no-browser
         else
             exec quarto preview --no-browser
@@ -45,4 +45,4 @@ esac
 
 quarto render
 echo
-echo "Built site: $(pwd)/_build/html/index.html"
+echo "Built site: $(pwd)/docs/index.html"

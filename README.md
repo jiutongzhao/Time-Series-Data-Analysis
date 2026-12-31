@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://jiutongzhao.github.io/Time-Series-Data-Analysis/"><img alt="docs" src="https://img.shields.io/badge/docs-live-1f5fa6"></a>
   <img alt="quarto" src="https://img.shields.io/badge/built%20with-Quarto-75AADB">
-  <img alt="python" src="https://img.shields.io/badge/Python-3.10%2B-3776AB">
+  <img alt="python" src="https://img.shields.io/badge/Python-3.12-3776AB">
   <img alt="content licence" src="https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey">
   <img alt="code licence" src="https://img.shields.io/badge/code-MIT-green">
 </p>
@@ -24,7 +24,7 @@
 
 > *"You should try some Fourier or wavelet analysis."* — every advisor, ever.
 >
-> This is the resource I wish I'd had then: every concept paired with a **real-world signal** and runnable Python — sunspots, earthquakes, exoplanet transits, gearbox vibrations, birdsong, the cosmic microwave background — not just toy sinusoids.
+> This is the resource I wish I'd had then: every concept paired with a **real-world signal** and runnable Python — sunspots, earthquakes, stellar radial velocities, gearbox vibrations, birdsong, the cosmic microwave background — not just toy sinusoids.
 
 ## 📖 Read it on the web
 
@@ -52,19 +52,21 @@ The book is published as an interactive [Quarto](https://quarto.org) website wit
 | 3 | [Power Spectral Density](https://jiutongzhao.github.io/Time-Series-Data-Analysis/chap3.html) | Periodogram, Welch, Wiener–Khinchin, Hankel/Legendre/Hermite |
 | 4 | [More about FFT](https://jiutongzhao.github.io/Time-Series-Data-Analysis/chap4.html) | Zero-padding, Gibbs, cepstrum |
 | 5 | [Noise](https://jiutongzhao.github.io/Time-Series-Data-Analysis/chap5.html) | Coloured noise, quantization, stationarity |
-| 6 | [Signal Processing](https://jiutongzhao.github.io/Time-Series-Data-Analysis/chap6.html) | Filters, detrending, convolution |
+| 6 | [Signal Processing](https://jiutongzhao.github.io/Time-Series-Data-Analysis/chap6.html) | Matched filtering, [DSN and Starlink receiver lab](gallery/space_links.qmd), convolution |
 | 7 | [Time–Frequency Analysis](https://jiutongzhao.github.io/Time-Series-Data-Analysis/chap7.html) | STFT, CWT, DWT denoising |
 | 8 | [Multi-Channel Signals](https://jiutongzhao.github.io/Time-Series-Data-Analysis/chap8.html) | Coherence, cross-spectra, polarization |
+| 9 | [Usage Examples](https://jiutongzhao.github.io/Time-Series-Data-Analysis/chap9.html) | Measure the GW150914 delay between two detectors with a downloadable notebook |
+| 10 | [Spectral Transforms and Geometry](https://jiutongzhao.github.io/Time-Series-Data-Analysis/chap10.html) | Fourier, Hankel, Radon, Abel and spherical harmonics |
 | | [Appendix](https://jiutongzhao.github.io/Time-Series-Data-Analysis/chap10_appendix.html) · [Naming Convention](https://jiutongzhao.github.io/Time-Series-Data-Analysis/chap_naming.html) | Weighted sums, distributions, conventions |
 
 ## 🖼️ Gallery
 
-Self-contained, real-data worked examples — [**browse the Gallery →**](https://jiutongzhao.github.io/Time-Series-Data-Analysis/gallery.html)
+30 worked examples using recorded and simulated signals — [**browse the Gallery →**](https://jiutongzhao.github.io/Time-Series-Data-Analysis/gallery.html)
 
 <p align="center">
   <a href="https://jiutongzhao.github.io/Time-Series-Data-Analysis/gallery/sunspot.html"><img src="Figure/figure_sunspot.png" height="130"></a>
   &nbsp;
-  <a href="https://jiutongzhao.github.io/Time-Series-Data-Analysis/gallery/stft_cwt.html"><img src="Figure/figure_stft_vs_cwt.png" height="130"></a>
+  <a href="https://jiutongzhao.github.io/Time-Series-Data-Analysis/gallery/stft_cwt.html"><img src="Figure/figure_chirp_resolution.png" height="130"></a>
   &nbsp;
   <a href="https://jiutongzhao.github.io/Time-Series-Data-Analysis/chap3.html"><img src="Figure/figure_airy_combined.png" height="130"></a>
 </p>
@@ -76,14 +78,23 @@ git clone https://github.com/jiutongzhao/Time-Series-Data-Analysis.git
 cd Time-Series-Data-Analysis
 
 # install Quarto (https://quarto.org/docs/get-started/) and the Python deps:
-pip install numpy scipy matplotlib pandas pywavelets bottleneck \
-            scienceplots ssqueezepy healpy jupyter
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-notebooks.txt
 
+python tools/build_figure_code_map.py  # update the lightbox after editing examples
+python tools/check_examples.py         # run selected examples in a temporary directory
+python tools/check_notebooks.py        # execute in fresh kernels, as in CI
 quarto render        # build the static site into docs/
+python tools/check_site.py  # check links, assets, gallery coverage and search
 quarto preview       # live-reloading local server
 ```
 
 The source for each chapter is a paired `chap*.qmd` (prose + math) and `chap*.ipynb` (figure-generating code); the site is built to `docs/` and served via GitHub Pages.
+
+All ten chapters run offline after installation. The check sets `SPECTRAL_QUICK=1` to reduce expensive sampling, simulation and animation work. Each notebook gets its own temporary directory. Run `python tools/check_notebooks.py chap10.ipynb` to test just one. In the historical plotting collection and archive, cells marked `external-data` require separate observations or network services. CI validates their Python syntax and reports each omission. Markdown-only notebooks receive format validation.
+
+See [observation sources and preparation](Data/SOURCES.md) for the ECG, photon events, magnetometer samples and 51 Peg velocities.
 
 ## 📦 Built with
 

@@ -36,9 +36,12 @@ The STFT uses a constant $\Delta t$ and $\Delta f$; the CWT trades them adaptive
 
 ## Code
 
+Use SciPy 1.12 or newer for `ShortTimeFFT` and PyWavelets for the complex Morlet transform. Each panel is scaled to its own maximum so we can compare ridge shapes.
+
 ```python
 import numpy as np
 import scipy.signal
+import pywt
 import matplotlib.pyplot as plt
 
 fs = 1000.0
@@ -55,33 +58,31 @@ STFT_obj = scipy.signal.ShortTimeFFT(window, hop=8, fs=fs,
 Sxx = STFT_obj.spectrogram(x)
 
 # --- CWT (Morlet) ---
-widths = np.logspace(np.log10(fs / 200), np.log10(fs / 5), 200)
-cwtmatr, freqs_cwt = scipy.signal.cwt(x, scipy.signal.morlet2,
-                                       widths, w=6, fs=fs)
+wavelet = 'cmor1.5-1.0'
+freqs = np.geomspace(5, 250, 200)
+scales = pywt.frequency2scale(wavelet, freqs / fs)
+coef, freqs_cwt = pywt.cwt(x, scales, wavelet, sampling_period=1 / fs)
+power = np.abs(coef)**2 / scales[:, None]
 
-fig, axes = plt.subplots(1, 2, figsize=(11, 5))
-
-axes[0].pcolormesh(STFT_obj.t(len(x)), STFT_obj.f,
-                   10 * np.log10(Sxx + 1e-12),
-                   shading='gouraud', cmap='magma', vmin=-40)
-axes[0].set_xlabel('Time (s)')
+fig, axes = plt.subplots(1, 2, figsize=(9, 4.2), sharey=True, layout='constrained')
+for ax, times, frequencies, values, title in [
+    (axes[0], STFT_obj.t(len(x)), STFT_obj.f, Sxx, 'STFT · 256 samples'),
+    (axes[1], t, freqs_cwt, power, 'CWT · complex Morlet')
+]:
+    db = 10 * np.log10(values / values.max() + 1e-12)
+    image = ax.pcolormesh(times, frequencies, db, shading='auto',
+                          cmap='magma', vmin=-35, vmax=0)
+    ax.set(xlim=(0, 2), ylim=(0, 250), xlabel='Time (s)', title=title)
 axes[0].set_ylabel('Frequency (Hz)')
-axes[0].set_title('STFT (fixed window, N=256)')
-
-axes[1].pcolormesh(t, freqs_cwt, np.abs(cwtmatr),
-                   shading='gouraud', cmap='magma')
-axes[1].set_xlabel('Time (s)')
-axes[1].set_ylabel('Frequency (Hz)')
-axes[1].set_title('CWT — Morlet (adaptive scale)')
-axes[1].set_ylim(0, 250)
-
-plt.tight_layout()
+fig.colorbar(image, ax=axes, label='dB relative to each peak')
+fig.savefig('Figure/figure_chirp_resolution.png', dpi=180)
+plt.show()
 ```
 
 ## Result
 
 <div class="gallery-result">
-![STFT vs CWT on a chirp signal — fixed vs adaptive time-frequency resolution](../Figure/figure_stft_vs_cwt.png)
+![STFT vs CWT on a chirp signal — fixed vs adaptive time-frequency resolution](../Figure/figure_chirp_resolution.png)
 </div>
 
 The STFT tracks the chirp with constant resolution: the time smearing at high frequencies is the same as at low frequencies. The CWT narrows its window at high frequencies, giving sharper time localisation for fast transients while maintaining good frequency resolution at low frequencies — a direct visual demonstration of Heisenberg's uncertainty principle.

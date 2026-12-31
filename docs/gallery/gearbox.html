@@ -480,6 +480,18 @@ window.Quarto = {
   </div>
 </li>
         <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="../chap9.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Usage Examples</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="../chap10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Spectral Transforms</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
  <span class="menu-text">Reference</span>
   </li>
         <li class="sidebar-item">
@@ -514,8 +526,6 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#background" id="toc-background" class="nav-link" data-scroll-target="#background">Background</a></li>
   <li><a href="#key-idea" id="toc-key-idea" class="nav-link" data-scroll-target="#key-idea">Key idea</a></li>
-  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">Code</a></li>
-  <li><a href="#result" id="toc-result" class="nav-link" data-scroll-target="#result">Result</a></li>
   <li><a href="#healthy-vs.-faulty-the-fault-as-a-taller-rahmonic" id="toc-healthy-vs.-faulty-the-fault-as-a-taller-rahmonic" class="nav-link" data-scroll-target="#healthy-vs.-faulty-the-fault-as-a-taller-rahmonic">Healthy vs.&nbsp;faulty: the fault as a taller rahmonic</a></li>
   </ul></li>
   </ul>
@@ -549,93 +559,47 @@ c[\tau] = \mathcal{F}^{-1}\!\left\{\ln |\hat{X}(f)|^2\right\}
 c_\text{liftered}[\tau] = c[\tau] \cdot w[\tau], \quad w[\tau] = \begin{cases} 0 &amp; \tau &lt; \tau_0 \\ 1 &amp; \tau \geq \tau_0 \end{cases}
 </span></p>
 </section>
-<section id="code" class="level2">
-<h2 class="anchored" data-anchor-id="code">Code</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.io <span class="im">import</span> loadmat</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Load CWRU bearing dataset (48 kHz, drive-end accelerometer)</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>mat <span class="op">=</span> loadmat(<span class="st">'docs/Data/gearbox/CWRU_48k_load_1_CNN_data.npz'</span>)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>fs <span class="op">=</span> <span class="dv">48_000</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> mat[<span class="st">'drive_end_fault'</span>].ravel()[:fs <span class="op">*</span> <span class="dv">4</span>]   <span class="co"># 4-second snippet</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># PSD via Welch</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>f, Pxx <span class="op">=</span> scipy.signal.welch(x, fs<span class="op">=</span>fs, nperseg<span class="op">=</span><span class="dv">4096</span>, scaling<span class="op">=</span><span class="st">'density'</span>)</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Real cepstrum</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>log_psd <span class="op">=</span> np.log(Pxx <span class="op">+</span> <span class="fl">1e-30</span>)</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>cepstrum <span class="op">=</span> np.fft.irfft(log_psd).real</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>quefrency <span class="op">=</span> np.arange(<span class="bu">len</span>(cepstrum)) <span class="op">/</span> fs <span class="op">*</span> <span class="fl">1e3</span>   <span class="co"># ms</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">6</span>))</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].semilogy(f <span class="op">/</span> <span class="fl">1e3</span>, Pxx)</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_xlabel(<span class="st">'Frequency (kHz)'</span>)</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">'PSD (m²/s⁴/Hz)'</span>)</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_title(<span class="st">'Power Spectrum — bearing fault sidebands'</span>)</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].plot(quefrency[<span class="dv">1</span>:<span class="dv">500</span>], cepstrum[<span class="dv">1</span>:<span class="dv">500</span>], lw<span class="op">=</span><span class="fl">0.8</span>)</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_xlabel(<span class="st">'Quefrency (ms)'</span>)</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_ylabel(<span class="st">'Cepstrum amplitude'</span>)</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_title(<span class="st">'Real Cepstrum — fault period visible as peak'</span>)</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="result" class="level2">
-<h2 class="anchored" data-anchor-id="result">Result</h2>
-<div class="gallery-result">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="../Figure/figure_cepstrum.png" class="img-fluid figure-img"></p>
-<figcaption>Cepstrum of gear-box vibration revealing bearing defect quefrency peak</figcaption>
-</figure>
-</div>
-</div>
-<p>The cepstrum peak at a quefrency corresponding to the ball-pass outer-race frequency is clearly visible, even though the individual sidebands in the power spectrum are hard to count by eye. Liftering above the structural quefrency leaves only the fault signature.</p>
-</section>
 <section id="healthy-vs.-faulty-the-fault-as-a-taller-rahmonic" class="level2">
 <h2 class="anchored" data-anchor-id="healthy-vs.-faulty-the-fault-as-a-taller-rahmonic">Healthy vs.&nbsp;faulty: the fault as a taller rahmonic</h2>
 <p>The clearest way to <em>see</em> a fault is to overlay the healthy and faulty recordings. Using the <a href="https://github.com/jiutongzhao/Time-Series-Data-Analysis/blob/main/Data/gearbox_spectraquest.npz">SpectraQuest gear-box dataset</a> shipped with this book (<span class="math inline">f_s = 66.7</span> kHz), the fault modulates the gear mesh at the shaft rotation rate (<span class="math inline">f_\text{shaft}\approx 77</span> Hz), sprinkling a family of sidebands spaced <span class="math inline">77</span> Hz apart around the mesh harmonics. In the power spectrum (left) the faulty trace sits well above the healthy one and grows a forest of extra sideband peaks; the cepstrum (right) collapses that whole comb into a single <strong>rahmonic</strong> at quefrency <span class="math inline">1/f_\text{shaft}\approx 12.9</span> ms — which stands markedly taller for the faulty gear precisely because it carries more sidebands.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> signal</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> np.load(<span class="st">'Data/gearbox_spectraquest.npz'</span>, allow_pickle<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>fs <span class="op">=</span> <span class="bu">int</span>(d[<span class="st">'fs'</span>])<span class="op">;</span> healthy <span class="op">=</span> d[<span class="st">'healthy'</span>].astype(<span class="bu">float</span>)<span class="op">;</span> broken <span class="op">=</span> d[<span class="st">'broken'</span>].astype(<span class="bu">float</span>)</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> analyse(x):</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    f, P <span class="op">=</span> signal.welch(x, fs<span class="op">=</span>fs, nperseg<span class="op">=</span><span class="dv">8192</span>, scaling<span class="op">=</span><span class="st">'density'</span>)</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> np.fft.irfft(np.log(P <span class="op">+</span> <span class="fl">1e-30</span>)).real          <span class="co"># real cepstrum</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    q <span class="op">=</span> np.arange(c.size) <span class="op">/</span> fs                         <span class="co"># quefrency [s]</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> f, P, q, c</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>fh, Ph, qh, ch <span class="op">=</span> analyse(healthy)</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>fb, Pb, qb, cb <span class="op">=</span> analyse(broken)</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>q_shaft <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> <span class="fl">77.3</span>                                     <span class="co"># shaft-rate quefrency (~12.9 ms)</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="fl">11.2</span>, <span class="fl">3.6</span>), layout<span class="op">=</span><span class="st">'constrained'</span>)</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>band <span class="op">=</span> (fh <span class="op">&gt;</span> <span class="dv">3500</span>) <span class="op">&amp;</span> (fh <span class="op">&lt;</span> <span class="dv">6500</span>)                       <span class="co"># zoom on a mesh-harmonic band</span></span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].semilogy(fh[band], Ph[band], lw<span class="op">=</span><span class="fl">0.8</span>, label<span class="op">=</span><span class="st">'healthy'</span>, zorder<span class="op">=</span><span class="dv">3</span>)  <span class="co"># healthy on top</span></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].semilogy(fb[band], Pb[band], lw<span class="op">=</span><span class="fl">0.8</span>, label<span class="op">=</span><span class="st">'faulty'</span>,  zorder<span class="op">=</span><span class="dv">2</span>)</span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_xlabel(<span class="st">'frequency [Hz]'</span>)<span class="op">;</span> ax[<span class="dv">0</span>].set_ylabel(<span class="st">'PSD [arb.]'</span>)</span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_title(<span class="st">'power spectrum — mesh sidebands'</span>)<span class="op">;</span> ax[<span class="dv">0</span>].legend()</span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> (qh <span class="op">&gt;</span> <span class="fl">1.2e-3</span>) <span class="op">&amp;</span> (qh <span class="op">&lt;</span> <span class="fl">0.022</span>)</span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].plot(qh[m]<span class="op">*</span><span class="fl">1e3</span>, ch[m], lw<span class="op">=</span><span class="fl">0.9</span>, label<span class="op">=</span><span class="st">'healthy'</span>, zorder<span class="op">=</span><span class="dv">3</span>)  <span class="co"># healthy on top</span></span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].plot(qb[m]<span class="op">*</span><span class="fl">1e3</span>, cb[m], lw<span class="op">=</span><span class="fl">0.9</span>, label<span class="op">=</span><span class="st">'faulty'</span>,  zorder<span class="op">=</span><span class="dv">2</span>)</span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>):</span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    ax[<span class="dv">1</span>].axvline(k<span class="op">*</span>q_shaft<span class="op">*</span><span class="fl">1e3</span>, ls<span class="op">=</span><span class="st">':'</span>, lw<span class="op">=</span><span class="fl">0.7</span>, color<span class="op">=</span><span class="st">'0.5'</span>)  <span class="co"># shaft rahmonics</span></span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_xlabel(<span class="st">'quefrency [ms]'</span>)<span class="op">;</span> ax[<span class="dv">1</span>].set_ylabel(<span class="st">'cepstrum amplitude [arb.]'</span>)</span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_title(<span class="st">'cepstrum — shaft-rate rahmonic'</span>)<span class="op">;</span> ax[<span class="dv">1</span>].legend()</span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>plt.savefig(<span class="st">'figure_gearbox_cepstrum_compare.png'</span>, dpi<span class="op">=</span><span class="dv">200</span>, bbox_inches<span class="op">=</span><span class="st">'tight'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> signal</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> np.load(<span class="st">'Data/gearbox_spectraquest.npz'</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>fs <span class="op">=</span> <span class="bu">int</span>(d[<span class="st">'fs'</span>])<span class="op">;</span> healthy <span class="op">=</span> d[<span class="st">'healthy'</span>].astype(<span class="bu">float</span>)<span class="op">;</span> broken <span class="op">=</span> d[<span class="st">'broken'</span>].astype(<span class="bu">float</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> analyse(x):</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    f, P <span class="op">=</span> signal.welch(x, fs<span class="op">=</span>fs, nperseg<span class="op">=</span><span class="dv">8192</span>, scaling<span class="op">=</span><span class="st">'density'</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> np.fft.irfft(np.log(P <span class="op">+</span> <span class="fl">1e-30</span>)).real          <span class="co"># real cepstrum</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    q <span class="op">=</span> np.arange(c.size) <span class="op">/</span> fs                         <span class="co"># quefrency [s]</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> f, P, q, c</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>fh, Ph, qh, ch <span class="op">=</span> analyse(healthy)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>fb, Pb, qb, cb <span class="op">=</span> analyse(broken)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>q_shaft <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> <span class="fl">77.3</span>                                     <span class="co"># shaft-rate quefrency (~12.9 ms)</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="fl">11.2</span>, <span class="fl">3.6</span>), layout<span class="op">=</span><span class="st">'constrained'</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>band <span class="op">=</span> (fh <span class="op">&gt;</span> <span class="dv">3500</span>) <span class="op">&amp;</span> (fh <span class="op">&lt;</span> <span class="dv">6500</span>)                       <span class="co"># zoom on a mesh-harmonic band</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].semilogy(fh[band], Ph[band], lw<span class="op">=</span><span class="fl">0.8</span>, label<span class="op">=</span><span class="st">'healthy'</span>, zorder<span class="op">=</span><span class="dv">3</span>)  <span class="co"># healthy on top</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].semilogy(fb[band], Pb[band], lw<span class="op">=</span><span class="fl">0.8</span>, label<span class="op">=</span><span class="st">'faulty'</span>,  zorder<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_xlabel(<span class="st">'frequency [Hz]'</span>)<span class="op">;</span> ax[<span class="dv">0</span>].set_ylabel(<span class="st">'PSD [arb.]'</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_title(<span class="st">'power spectrum — mesh sidebands'</span>)<span class="op">;</span> ax[<span class="dv">0</span>].legend()</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> (qh <span class="op">&gt;</span> <span class="fl">1.2e-3</span>) <span class="op">&amp;</span> (qh <span class="op">&lt;</span> <span class="fl">0.022</span>)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].plot(qh[m]<span class="op">*</span><span class="fl">1e3</span>, ch[m], lw<span class="op">=</span><span class="fl">0.9</span>, label<span class="op">=</span><span class="st">'healthy'</span>, zorder<span class="op">=</span><span class="dv">3</span>)  <span class="co"># healthy on top</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].plot(qb[m]<span class="op">*</span><span class="fl">1e3</span>, cb[m], lw<span class="op">=</span><span class="fl">0.9</span>, label<span class="op">=</span><span class="st">'faulty'</span>,  zorder<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].axvline(q_shaft<span class="op">*</span><span class="fl">1e3</span>, ls<span class="op">=</span><span class="st">':'</span>, lw<span class="op">=</span><span class="fl">0.7</span>, color<span class="op">=</span><span class="st">'0.5'</span>)  <span class="co"># shaft rahmonics</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_xlabel(<span class="st">'quefrency [ms]'</span>)<span class="op">;</span> ax[<span class="dv">1</span>].set_ylabel(<span class="st">'cepstrum amplitude [arb.]'</span>)</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_title(<span class="st">'cepstrum — shaft-rate rahmonic'</span>)<span class="op">;</span> ax[<span class="dv">1</span>].legend()</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>plt.savefig(<span class="st">'figure_gearbox_cepstrum_compare.png'</span>, dpi<span class="op">=</span><span class="dv">200</span>, bbox_inches<span class="op">=</span><span class="st">'tight'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="gallery-result">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../Figure/figure_gearbox_cepstrum_compare.png" class="img-fluid figure-img"></p>
-<figcaption>Healthy (blue) vs.&nbsp;faulty (red) gear-box vibration. Left: in a mesh-harmonic band the faulty spectrum lifts above the healthy one and grows extra sidebands spaced at the shaft rate. Right: the cepstrum turns that sideband comb into one rahmonic at <span class="math inline">1/f_\text{shaft}\approx 12.9</span> ms (and its multiples at 6.5 and 19.4 ms) — taller for the faulty gear because it has more sidebands to accumulate.</figcaption>
+<figcaption>Healthy (blue) vs.&nbsp;faulty (red) gear-box vibration. Left: in a mesh-harmonic band the faulty spectrum lifts above the healthy one and grows extra sidebands spaced at the shaft rate. Right: the cepstrum turns that sideband comb into one rahmonic at <span class="math inline">1/f_\text{shaft}\approx 12.9</span> ms (marked by a dotted line) — taller for the faulty gear because it has more sidebands to accumulate.</figcaption>
 </figure>
 </div>
 </div>
@@ -1236,8 +1200,7 @@ document.addEventListener("dblclick", function (e) {
 </script>
 <!-- Click-to-zoom lightbox for all content images.
      Wheel / pinch / double-click to zoom, drag to pan, Esc to close.
-     For figure_*.png a "view code" button lazy-loads js/figure_code_map.js
-     (~200 KB, only on first use) and shows the generating notebook cell. -->
+     On first zoom, load js/figure_code_map.js and offer code for mapped figures. -->
 <script>
 (function () {
   "use strict";
@@ -1263,7 +1226,7 @@ document.addEventListener("dblclick", function (e) {
     var s = document.createElement("script");
     s.src = SITE_ROOT + "js/figure_code_map.js";
     s.onload = s.onerror = function () {
-      mapState = 2;
+      mapState = window.__figureCodeMap ? 2 : 0;
       mapCbs.forEach(function (f) { f(); });
       mapCbs = [];
     };
@@ -1276,6 +1239,7 @@ document.addEventListener("dblclick", function (e) {
 
   /* ---------- overlay ---------- */
   var overlay, stage, pic, caption, codeBtn, copyBtn, codePanel, codeSrc, codeBody;
+  var opener;
   var scale = 1, tx = 0, ty = 0, fitW = 0, fitH = 0;
   var pointers = new Map(), pinchDist = 0;
   // pointer capture retargets the post-drag click to the stage; this flag
@@ -1286,6 +1250,9 @@ document.addEventListener("dblclick", function (e) {
     if (overlay) return;
     overlay = document.createElement("div");
     overlay.className = "lb-overlay hidden";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Figure viewer");
     overlay.innerHTML =
       '<div class="lb-toolbar">' +
       '<span class="lb-caption"></span>' +
@@ -1314,7 +1281,14 @@ document.addEventListener("dblclick", function (e) {
       if (e.target === stage) close();               // click beside the image
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !overlay.classList.contains("hidden")) close();
+      if (overlay.classList.contains("hidden")) return;
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        var buttons = Array.from(overlay.querySelectorAll("button")).filter(b => b.offsetWidth);
+        var next = buttons.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
+        buttons[(next + buttons.length) % buttons.length].focus();
+        e.preventDefault();
+      }
     });
 
     stage.addEventListener("wheel", onWheel, { passive: false });
@@ -1441,38 +1415,38 @@ document.addEventListener("dblclick", function (e) {
       codeBtn.innerHTML = "&lt;/&gt; view code";
       return;
     }
-    var name = basename(pic.src);
-    loadMap(function () {
-      var entry = (window.__figureCodeMap || {})[name];
-      if (entry) {
-        codeSrc.textContent = entry.notebook + " · cell " + entry.cell;
-        codeBody.textContent = entry.code;
-        copyBtn.style.display = "";
-      } else {
-        codeSrc.textContent = "no source recorded";
-        codeBody.textContent = "# No generating code found for this figure.";
-        copyBtn.style.display = "none";
-      }
-      codePanel.classList.remove("hidden");
-      codeBtn.innerHTML = "↩ back to image";
-    });
+    var entry = window.__figureCodeMap[basename(pic.src)];
+    codeSrc.textContent = entry.source || entry.notebook + " · cell " + entry.cell;
+    codeBody.textContent = entry.code;
+    copyBtn.style.display = "";
+    codePanel.classList.remove("hidden");
+    codePanel.scrollTop = 0;
+    codeBtn.innerHTML = "↩ back to image";
   }
 
   /* ---------- open / close ---------- */
   function open(img) {
     build();
+    opener = img;
     codePanel.classList.add("hidden");
     copyBtn.style.display = "none";
     codeBtn.innerHTML = "&lt;/&gt; view code";
     suppressClose = false;
     var name = basename(img.currentSrc || img.src);
-    codeBtn.style.display = /^figure_.+\.(png|jpe?g|gif|svg)$/i.test(name) ? "" : "none";
+    codeBtn.style.display = "none";
+    loadMap(function () {
+      if (opener === img && (window.__figureCodeMap || {})[name]) {
+        codeBtn.style.display = "";
+      }
+    });
     caption.textContent = img.getAttribute("alt") || name;
+    pic.alt = caption.textContent;
     pointers.clear();
     pic.style.transform = "";
     pic.src = img.currentSrc || img.src;
     overlay.classList.remove("hidden");
     document.documentElement.style.overflow = "hidden";
+    overlay.querySelector(".lb-close").focus();
     if (pic.complete && pic.naturalWidth) fit();
     else pic.onload = fit;
   }
@@ -1480,7 +1454,9 @@ document.addEventListener("dblclick", function (e) {
   function close() {
     overlay.classList.add("hidden");
     document.documentElement.style.overflow = "";
-    pic.src = "";
+    pic.removeAttribute("src");
+    opener.focus({preventScroll: true});
+    opener = null;
   }
 
   /* ---------- attach to content images ---------- */
@@ -1489,6 +1465,15 @@ document.addEventListener("dblclick", function (e) {
       if (img.closest("a") || img.closest("nav") || img.closest(".hero")) return;
       if (img.classList.contains("no-zoom")) return;
       img.classList.add("lb-zoomable");
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-label", "Zoom " + (img.alt || basename(img.src)));
+      img.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open(img);
+        }
+      });
       img.addEventListener("click", function (e) {
         e.preventDefault();
         open(img);

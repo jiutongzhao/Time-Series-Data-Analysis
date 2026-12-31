@@ -21,8 +21,10 @@ A single Fourier transform smears this non-stationary signal. The recipe instead
 
 ## Code
 
+[Chapter 9](../chap9.qmd) includes both strain files and a second analysis that measures the delay between detectors.
+
 ```python
-import numpy as np, urllib.request
+import numpy as np
 import scipy.signal as sig, scipy.interpolate, scipy.stats, ssqueezepy
 import matplotlib.pyplot as plt, matplotlib.colors as mcolors
 from matplotlib.colors import LinearSegmentedColormap
@@ -34,12 +36,8 @@ fs = 4096; dt = 1 / fs
 tm = 16.422; t0 = tm - 0.45                        # window start -> x runs 0..0.5 s
 
 # LIGO Open Science Center strain (4096 Hz, 32 s around GW150914)
-base = 'https://gwosc.org/s/events/GW150914/'
-def fetch(tag):
-    fn = f'{tag}_LOSC_4_V2-1126259446-32.txt.gz'
-    urllib.request.urlretrieve(base + fn, fn)
-    return np.loadtxt(fn)
-H1, L1 = fetch('H-H1'), fetch('L-L1')
+H1 = np.loadtxt('Data/GW150914_H1_4096_32s.txt.gz')
+L1 = np.loadtxt('Data/GW150914_L1_4096_32s.txt.gz')
 t = np.arange(len(H1)) * dt
 
 def whiten(x):

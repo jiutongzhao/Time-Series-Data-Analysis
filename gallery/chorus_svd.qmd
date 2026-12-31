@@ -2,7 +2,7 @@
 
 <a class="gallery-back" href="../gallery.qmd">← Back to Gallery</a>
 
-**Topic:** Multi-channel SVD wave analysis — recovering a wave's propagation direction and polarization from a *single* spacecraft's three-component magnetic field.
+**Topic:** Multi-channel SVD wave analysis — estimating a wave's normal axis and polarization from a *single* spacecraft's three-component magnetic field.
 **Chapter:** [8 — Multi-Channel Analysis](../chap8.qmd)
 
 ---
@@ -11,7 +11,7 @@
 
 **Whistler-mode chorus** is one of the most important wave modes in near-Earth space: these rising-tone electromagnetic emissions accelerate radiation-belt electrons to relativistic energies and scatter them into the atmosphere to light up the diffuse aurora. The Japanese **Arase (ERG)** satellite records the three-component magnetic field $\mathbf{B}(t)$ of these waves with its Waveform Capture (WFC) receiver.
 
-But a single spacecraft is one moving point: it measures a time series, not a spatial pattern, so it cannot directly see the wave vector $\mathbf{k}$. The trick is to bring in **Maxwell's equations**. In Fourier space $\nabla\cdot\mathbf{B}=0$ becomes $\mathbf{k}\cdot\hat{\mathbf{B}}(\omega)=0$ — the wave vector must be **perpendicular to the magnetic fluctuation**. That single parameter-free constraint, applied across a spectrum of measurements, is enough to reconstruct the propagation direction and the full polarization state.
+But a single spacecraft is one moving point: it measures a time series, not a spatial pattern, so it cannot directly see the wave vector $\mathbf{k}$. The trick is to bring in **Maxwell's equations**. In Fourier space $\nabla\cdot\mathbf{B}=0$ becomes $\mathbf{k}\cdot\hat{\mathbf{B}}(\omega)=0$ — the wave vector must be **perpendicular to the magnetic fluctuation**. That single parameter-free constraint, applied across a spectrum of measurements, is enough to reconstruct the wave-normal axis, with a sign ambiguity.
 
 ## Key idea
 
@@ -29,6 +29,8 @@ averaged over neighbouring times and frequencies. The wave vector is the directi
 - **compressibility** and **degree of polarization** — how transverse and how coherent the wave is.
 
 ## Code
+
+[Run the full pipeline on MMS1 measurements](../chap8.qmd#mms-chorus) to construct the coefficients, select a packet and compare PCA with SVD. The snippet below shows the batched step for an existing coefficient cube.
 
 ```python
 import numpy as np

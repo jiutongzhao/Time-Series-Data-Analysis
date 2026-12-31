@@ -480,6 +480,18 @@ window.Quarto = {
   </div>
 </li>
         <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="../chap9.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Usage Examples</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="../chap10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Spectral Transforms</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
  <span class="menu-text">Reference</span>
   </li>
         <li class="sidebar-item">
@@ -557,34 +569,36 @@ window.Quarto = {
 </section>
 <section id="code" class="level2">
 <h2 class="anchored" data-anchor-id="code">Code</h2>
+<p>For a local test, the example repeats the short speech clip bundled with the book. The video below uses a longer recording.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np, soundfile <span class="im">as</span> sf, scipy.signal <span class="im">as</span> sig</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>mono, fs <span class="op">=</span> sf.read(<span class="st">'speech.wav'</span>)                    <span class="co"># a mono voice recording</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="bu">len</span>(mono)<span class="op">;</span> t <span class="op">=</span> np.arange(N)<span class="op">/</span>fs</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>phi  <span class="op">=</span> <span class="dv">2</span><span class="op">*</span>np.pi<span class="op">*</span>t<span class="op">/</span><span class="dv">25</span>                                 <span class="co"># orbit: one revolution / 25 s</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>rear <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> np.cos(phi))<span class="op">/</span><span class="dv">2</span>                          <span class="co"># 0 in front .. 1 straight behind</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>rear <span class="op">*=</span> <span class="op">~</span>((t <span class="op">&gt;=</span> <span class="dv">100</span>) <span class="op">&amp;</span> (t <span class="op">&lt;</span> <span class="dv">125</span>))                   <span class="co"># A/B test: pinna cue off, one rev</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># pinna cue: rear high-shelf (-11 dB above 4 kHz straight behind)</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>low4 <span class="op">=</span> sig.filtfilt(<span class="op">*</span>sig.butter(<span class="dv">4</span>, <span class="dv">4000</span>, fs<span class="op">=</span>fs), mono)</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>src  <span class="op">=</span> (low4 <span class="op">+</span> (<span class="dv">1</span> <span class="op">-</span> <span class="fl">0.72</span><span class="op">*</span>rear)<span class="op">*</span>(mono <span class="op">-</span> low4)) <span class="op">*</span> <span class="dv">10</span><span class="op">**</span>(<span class="op">-</span><span class="fl">1.5</span><span class="op">*</span>rear<span class="op">/</span><span class="dv">20</span>)</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>tau   <span class="op">=</span> <span class="fl">0.66e-3</span><span class="op">*</span>np.sin(phi)                         <span class="co"># ITD, right ear leads for phi&gt;0</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>delay <span class="op">=</span> <span class="kw">lambda</span> x, d: np.interp(t <span class="op">-</span> d, t, x)         <span class="co"># time-varying fractional delay</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>src_lp <span class="op">=</span> sig.filtfilt(<span class="op">*</span>sig.butter(<span class="dv">1</span>, <span class="dv">1200</span>, fs<span class="op">=</span>fs), src)      <span class="co"># head-shadow version</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> np.sin(phi)</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>shadowL, shadowR <span class="op">=</span> <span class="fl">0.55</span><span class="op">*</span>np.clip(<span class="op">+</span>s, <span class="dv">0</span>, <span class="dv">1</span>), <span class="fl">0.55</span><span class="op">*</span>np.clip(<span class="op">-</span>s, <span class="dv">0</span>, <span class="dv">1</span>)</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> <span class="dv">10</span><span class="op">**</span>(<span class="op">-</span><span class="dv">4</span><span class="op">*</span>s<span class="op">/</span><span class="dv">20</span>) <span class="op">*</span> ((<span class="dv">1</span><span class="op">-</span>shadowL)<span class="op">*</span>delay(src, <span class="op">+</span>tau<span class="op">/</span><span class="dv">2</span>) <span class="op">+</span> shadowL<span class="op">*</span>delay(src_lp, <span class="op">+</span>tau<span class="op">/</span><span class="dv">2</span>))</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> <span class="dv">10</span><span class="op">**</span>(<span class="op">+</span><span class="dv">4</span><span class="op">*</span>s<span class="op">/</span><span class="dv">20</span>) <span class="op">*</span> ((<span class="dv">1</span><span class="op">-</span>shadowR)<span class="op">*</span>delay(src, <span class="op">-</span>tau<span class="op">/</span><span class="dv">2</span>) <span class="op">+</span> shadowR<span class="op">*</span>delay(src_lp, <span class="op">-</span>tau<span class="op">/</span><span class="dv">2</span>))</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co"># analysis: interaural difference spectra + one monaural spectrogram</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>f, tt, SL <span class="op">=</span> sig.stft(L, fs, nperseg<span class="op">=</span><span class="dv">4096</span>, noverlap<span class="op">=</span><span class="dv">4096</span><span class="op">-</span><span class="dv">2205</span>)</span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>_,  _, SR <span class="op">=</span> sig.stft(R, fs, nperseg<span class="op">=</span><span class="dv">4096</span>, noverlap<span class="op">=</span><span class="dv">4096</span><span class="op">-</span><span class="dv">2205</span>)</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>level_dB  <span class="op">=</span> <span class="dv">20</span><span class="op">*</span>np.log10(np.<span class="bu">abs</span>(SL)<span class="op">/</span>np.<span class="bu">abs</span>(SR))      <span class="co"># ILD spectrum  (front = back)</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>phase_deg <span class="op">=</span> np.angle(SL<span class="op">*</span>np.conj(SR), deg<span class="op">=</span><span class="va">True</span>)      <span class="co"># ITD spectrum  (front = back)</span></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>spg_dB    <span class="op">=</span> <span class="dv">20</span><span class="op">*</span>np.log10(np.<span class="bu">abs</span>(SL))                 <span class="co"># pinna cue: highs dim behind</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>mono, fs <span class="op">=</span> sf.read(<span class="st">'Data/griffin_lim_original.wav'</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>mono <span class="op">=</span> np.resize(mono, <span class="dv">150</span> <span class="op">*</span> fs)  <span class="co"># repeat the short mono clip for six orbits</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="bu">len</span>(mono)<span class="op">;</span> t <span class="op">=</span> np.arange(N)<span class="op">/</span>fs</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>phi  <span class="op">=</span> <span class="dv">2</span><span class="op">*</span>np.pi<span class="op">*</span>t<span class="op">/</span><span class="dv">25</span>                                 <span class="co"># orbit: one revolution / 25 s</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>rear <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> np.cos(phi))<span class="op">/</span><span class="dv">2</span>                          <span class="co"># 0 in front .. 1 straight behind</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>rear <span class="op">*=</span> <span class="op">~</span>((t <span class="op">&gt;=</span> <span class="dv">100</span>) <span class="op">&amp;</span> (t <span class="op">&lt;</span> <span class="dv">125</span>))                   <span class="co"># A/B test: pinna cue off, one rev</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># pinna cue: rear high-shelf (-11 dB above 4 kHz straight behind)</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>low4 <span class="op">=</span> sig.filtfilt(<span class="op">*</span>sig.butter(<span class="dv">4</span>, <span class="dv">4000</span>, fs<span class="op">=</span>fs), mono)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>src  <span class="op">=</span> (low4 <span class="op">+</span> (<span class="dv">1</span> <span class="op">-</span> <span class="fl">0.72</span><span class="op">*</span>rear)<span class="op">*</span>(mono <span class="op">-</span> low4)) <span class="op">*</span> <span class="dv">10</span><span class="op">**</span>(<span class="op">-</span><span class="fl">1.5</span><span class="op">*</span>rear<span class="op">/</span><span class="dv">20</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>tau   <span class="op">=</span> <span class="fl">0.66e-3</span><span class="op">*</span>np.sin(phi)                         <span class="co"># ITD, right ear leads for phi&gt;0</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>delay <span class="op">=</span> <span class="kw">lambda</span> x, d: np.interp(t <span class="op">-</span> d, t, x)         <span class="co"># time-varying fractional delay</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>src_lp <span class="op">=</span> sig.filtfilt(<span class="op">*</span>sig.butter(<span class="dv">1</span>, <span class="dv">1200</span>, fs<span class="op">=</span>fs), src)      <span class="co"># head-shadow version</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> np.sin(phi)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>shadowL, shadowR <span class="op">=</span> <span class="fl">0.55</span><span class="op">*</span>np.clip(<span class="op">+</span>s, <span class="dv">0</span>, <span class="dv">1</span>), <span class="fl">0.55</span><span class="op">*</span>np.clip(<span class="op">-</span>s, <span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> <span class="dv">10</span><span class="op">**</span>(<span class="op">-</span><span class="dv">4</span><span class="op">*</span>s<span class="op">/</span><span class="dv">20</span>) <span class="op">*</span> ((<span class="dv">1</span><span class="op">-</span>shadowL)<span class="op">*</span>delay(src, <span class="op">+</span>tau<span class="op">/</span><span class="dv">2</span>) <span class="op">+</span> shadowL<span class="op">*</span>delay(src_lp, <span class="op">+</span>tau<span class="op">/</span><span class="dv">2</span>))</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> <span class="dv">10</span><span class="op">**</span>(<span class="op">+</span><span class="dv">4</span><span class="op">*</span>s<span class="op">/</span><span class="dv">20</span>) <span class="op">*</span> ((<span class="dv">1</span><span class="op">-</span>shadowR)<span class="op">*</span>delay(src, <span class="op">-</span>tau<span class="op">/</span><span class="dv">2</span>) <span class="op">+</span> shadowR<span class="op">*</span>delay(src_lp, <span class="op">-</span>tau<span class="op">/</span><span class="dv">2</span>))</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># analysis: interaural difference spectra + one monaural spectrogram</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>f, tt, SL <span class="op">=</span> sig.stft(L, fs, nperseg<span class="op">=</span><span class="dv">4096</span>, noverlap<span class="op">=</span><span class="dv">4096</span><span class="op">-</span><span class="dv">2205</span>)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>_,  _, SR <span class="op">=</span> sig.stft(R, fs, nperseg<span class="op">=</span><span class="dv">4096</span>, noverlap<span class="op">=</span><span class="dv">4096</span><span class="op">-</span><span class="dv">2205</span>)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>level_dB  <span class="op">=</span> <span class="dv">20</span><span class="op">*</span>np.log10((np.<span class="bu">abs</span>(SL)<span class="op">+</span><span class="fl">1e-12</span>)<span class="op">/</span>(np.<span class="bu">abs</span>(SR)<span class="op">+</span><span class="fl">1e-12</span>))      <span class="co"># ILD spectrum  (front = back)</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>phase_deg <span class="op">=</span> np.angle(SL<span class="op">*</span>np.conj(SR), deg<span class="op">=</span><span class="va">True</span>)      <span class="co"># ITD spectrum  (front = back)</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>spg_dB    <span class="op">=</span> <span class="dv">20</span><span class="op">*</span>np.log10(np.<span class="bu">abs</span>(SL)<span class="op">+</span><span class="fl">1e-12</span>)                 <span class="co"># pinna cue: highs dim behind</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="result" class="level2">
 <h2 class="anchored" data-anchor-id="result">Result</h2>
@@ -1202,8 +1216,7 @@ document.addEventListener("dblclick", function (e) {
 </script>
 <!-- Click-to-zoom lightbox for all content images.
      Wheel / pinch / double-click to zoom, drag to pan, Esc to close.
-     For figure_*.png a "view code" button lazy-loads js/figure_code_map.js
-     (~200 KB, only on first use) and shows the generating notebook cell. -->
+     On first zoom, load js/figure_code_map.js and offer code for mapped figures. -->
 <script>
 (function () {
   "use strict";
@@ -1229,7 +1242,7 @@ document.addEventListener("dblclick", function (e) {
     var s = document.createElement("script");
     s.src = SITE_ROOT + "js/figure_code_map.js";
     s.onload = s.onerror = function () {
-      mapState = 2;
+      mapState = window.__figureCodeMap ? 2 : 0;
       mapCbs.forEach(function (f) { f(); });
       mapCbs = [];
     };
@@ -1242,6 +1255,7 @@ document.addEventListener("dblclick", function (e) {
 
   /* ---------- overlay ---------- */
   var overlay, stage, pic, caption, codeBtn, copyBtn, codePanel, codeSrc, codeBody;
+  var opener;
   var scale = 1, tx = 0, ty = 0, fitW = 0, fitH = 0;
   var pointers = new Map(), pinchDist = 0;
   // pointer capture retargets the post-drag click to the stage; this flag
@@ -1252,6 +1266,9 @@ document.addEventListener("dblclick", function (e) {
     if (overlay) return;
     overlay = document.createElement("div");
     overlay.className = "lb-overlay hidden";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Figure viewer");
     overlay.innerHTML =
       '<div class="lb-toolbar">' +
       '<span class="lb-caption"></span>' +
@@ -1280,7 +1297,14 @@ document.addEventListener("dblclick", function (e) {
       if (e.target === stage) close();               // click beside the image
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !overlay.classList.contains("hidden")) close();
+      if (overlay.classList.contains("hidden")) return;
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        var buttons = Array.from(overlay.querySelectorAll("button")).filter(b => b.offsetWidth);
+        var next = buttons.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
+        buttons[(next + buttons.length) % buttons.length].focus();
+        e.preventDefault();
+      }
     });
 
     stage.addEventListener("wheel", onWheel, { passive: false });
@@ -1407,38 +1431,38 @@ document.addEventListener("dblclick", function (e) {
       codeBtn.innerHTML = "&lt;/&gt; view code";
       return;
     }
-    var name = basename(pic.src);
-    loadMap(function () {
-      var entry = (window.__figureCodeMap || {})[name];
-      if (entry) {
-        codeSrc.textContent = entry.notebook + " · cell " + entry.cell;
-        codeBody.textContent = entry.code;
-        copyBtn.style.display = "";
-      } else {
-        codeSrc.textContent = "no source recorded";
-        codeBody.textContent = "# No generating code found for this figure.";
-        copyBtn.style.display = "none";
-      }
-      codePanel.classList.remove("hidden");
-      codeBtn.innerHTML = "↩ back to image";
-    });
+    var entry = window.__figureCodeMap[basename(pic.src)];
+    codeSrc.textContent = entry.source || entry.notebook + " · cell " + entry.cell;
+    codeBody.textContent = entry.code;
+    copyBtn.style.display = "";
+    codePanel.classList.remove("hidden");
+    codePanel.scrollTop = 0;
+    codeBtn.innerHTML = "↩ back to image";
   }
 
   /* ---------- open / close ---------- */
   function open(img) {
     build();
+    opener = img;
     codePanel.classList.add("hidden");
     copyBtn.style.display = "none";
     codeBtn.innerHTML = "&lt;/&gt; view code";
     suppressClose = false;
     var name = basename(img.currentSrc || img.src);
-    codeBtn.style.display = /^figure_.+\.(png|jpe?g|gif|svg)$/i.test(name) ? "" : "none";
+    codeBtn.style.display = "none";
+    loadMap(function () {
+      if (opener === img && (window.__figureCodeMap || {})[name]) {
+        codeBtn.style.display = "";
+      }
+    });
     caption.textContent = img.getAttribute("alt") || name;
+    pic.alt = caption.textContent;
     pointers.clear();
     pic.style.transform = "";
     pic.src = img.currentSrc || img.src;
     overlay.classList.remove("hidden");
     document.documentElement.style.overflow = "hidden";
+    overlay.querySelector(".lb-close").focus();
     if (pic.complete && pic.naturalWidth) fit();
     else pic.onload = fit;
   }
@@ -1446,7 +1470,9 @@ document.addEventListener("dblclick", function (e) {
   function close() {
     overlay.classList.add("hidden");
     document.documentElement.style.overflow = "";
-    pic.src = "";
+    pic.removeAttribute("src");
+    opener.focus({preventScroll: true});
+    opener = null;
   }
 
   /* ---------- attach to content images ---------- */
@@ -1455,6 +1481,15 @@ document.addEventListener("dblclick", function (e) {
       if (img.closest("a") || img.closest("nav") || img.closest(".hero")) return;
       if (img.classList.contains("no-zoom")) return;
       img.classList.add("lb-zoomable");
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-label", "Zoom " + (img.alt || basename(img.src)));
+      img.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open(img);
+        }
+      });
       img.addEventListener("click", function (e) {
         e.preventDefault();
         open(img);

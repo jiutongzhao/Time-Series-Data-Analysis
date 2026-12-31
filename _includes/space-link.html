@@ -1,0 +1,217 @@
+<section id="space-receiver" aria-label="Simulated spacecraft receiver">
+  <header>
+    <div class="rx-title">Signal acquisition <span>Simulation</span></div>
+    <div class="rx-modes" role="group" aria-label="Link">
+      <button type="button" data-mode="0" aria-pressed="true">NASA DSN</button>
+      <button type="button" data-mode="1" aria-pressed="false">SpaceX Starlink</button>
+    </div>
+  </header>
+  <svg class="rx-sky" viewBox="0 0 760 124" aria-hidden="true">
+    <defs>
+      <radialGradient id="rx-earth" cx=".4" cy=".01" r=".52"><stop stop-color="#197eaf"/><stop offset=".2" stop-color="#114370"/><stop offset="1" stop-color="#0a172b"/></radialGradient>
+      <radialGradient id="rx-planet" cx=".25" cy=".25" r=".78"><stop stop-color="#ffce93"/><stop offset=".58" stop-color="#e66b43"/><stop offset="1" stop-color="#482335"/></radialGradient>
+      <pattern id="rx-stars" width="173" height="75" patternUnits="userSpaceOnUse"><path stroke="#95afd3" stroke-width="1.5" d="M9 12h1m60 26h1m72-24h1M40 60h1m86-2h1m-23-27h1"/></pattern>
+    </defs>
+    <rect width="760" height="124" fill="url(#rx-stars)" opacity=".7"/>
+    <circle class="rx-mars" cx="686" cy="65" r="43" fill="url(#rx-planet)"/>
+    <ellipse cx="105" cy="251" rx="316" ry="150" fill="url(#rx-earth)" stroke="#69c9ff" stroke-width="2"/>
+    <g fill="#d9edff" stroke="#96c3e2" stroke-width="2">
+      <path d="M90 102h32l-17-42z" fill="#4e7797"/>
+      <path d="M71 26Q65 99 143 84Z"/>
+      <path d="M71 26l66 7 6 51M102 57l35-24" fill="none"/><circle cx="137" cy="33" r="5"/>
+    </g>
+    <g transform="translate(578 51) rotate(-19)" stroke="#bbdbfc" stroke-width="1.5">
+      <path fill="#245798" d="M-80-11h60v22h-60zM20-11h60v22H20z"/>
+      <path d="M-60-11v22m20-22v22m80-22v22m20-22v22M-80 0H80" stroke-width="1"/>
+      <rect x="-15" y="-17" width="30" height="34" fill="#efba65"/>
+      <path d="M-20 24Q0-2 20 24ZM0 24v10" fill="#dcecff"/>
+    </g>
+    <path class="rx-up" d="M149 32Q345 -10 544 40" stroke="#fbb970" fill="none"/>
+    <path class="rx-down" d="M554 79Q360 111 149 41" stroke="#6ee9df" stroke-width="2" fill="none"/>
+  </svg>
+  <div class="rx-caption"></div>
+  <div class="rx-controls">
+    <label>Input SNR <output id="rx-db"></output><input id="rx-snr" type="range" min="-26" max="-4" value="-15" step="1"></label>
+    <label>Integration <select id="rx-n"><option>64</option><option>256</option><option selected>1024</option></select></label>
+    <label><input id="rx-shift" type="checkbox" checked> Doppler search</label>
+    <label><input id="rx-signal" type="checkbox" checked> Signal on</label>
+  </div>
+  <div class="rx-chart">
+    <canvas id="rx-map" role="img" aria-label="Matched power by delay and frequency"></canvas>
+  </div>
+  <div class="rx-line"><span>Delay (samples) →</span><span>Power <i></i> −8 to 17 dB</span></div>
+  <div class="rx-stats" aria-live="polite" aria-atomic="true">
+    <div>Best delay<b id="rx-delay"></b></div>
+    <div>Frequency<b id="rx-hz"></b></div>
+    <div>Peak<b id="rx-peak"></b></div>
+    <div>Threshold<b id="rx-cut"></b></div>
+  </div>
+  <div id="rx-verdict"></div>
+  <div class="rx-footer"><span id="rx-time"></span><button type="button" id="rx-noise">New noise</button><button type="button" id="rx-reset">Reset</button></div>
+  <noscript>Enable JavaScript for the receiver, or run the Python example below.</noscript>
+</section>
+<style>
+#space-receiver{background:#081629;color:#dcf0ff;border-radius:16px;padding:clamp(13px,3vw,26px);font:15px/1.45 system-ui,sans-serif;margin:1.3rem 0;color-scheme:dark;--mint:#6ee9df;--line:#284258}
+#space-receiver :is(header,.rx-modes,.rx-controls,.rx-footer,.rx-line){display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}
+#space-receiver .rx-title{font-size:1.2rem;font-weight:650}
+#space-receiver .rx-title span{display:block;text-transform:uppercase;font:11px/1.6 monospace;letter-spacing:.18em;color:var(--mint)}
+#space-receiver :is(button,select){color:inherit;background:#122942;border:1px solid #3f5e7e;border-radius:7px;padding:7px 10px;font:inherit;cursor:pointer}
+#space-receiver button[aria-pressed=true]{color:#081629;background:var(--mint);border-color:var(--mint);font-weight:600}
+#space-receiver button:hover{border-color:var(--mint)}
+#space-receiver :focus-visible{outline:3px solid #ffce93;outline-offset:2px}
+.rx-sky{width:100%;display:block;margin:12px auto 0}
+.rx-up,.rx-down{stroke-dasharray:10 6;animation:rx-move 2.4s linear infinite}
+#space-receiver[data-mode="1"] :is(.rx-mars,.rx-up){display:none}
+@keyframes rx-move{to{stroke-dashoffset:-160}}
+@media(prefers-reduced-motion:reduce){.rx-up,.rx-down{animation:none}}
+.rx-caption{font-size:.88em;color:#c0dbef;padding:8px 0 13px}
+.rx-controls{border-block:1px solid var(--line);padding:14px 0}
+.rx-controls label{margin:0}
+.rx-controls input{accent-color:var(--mint);cursor:pointer;vertical-align:middle}
+.rx-controls input[type=range]{width:100%;display:block;margin:4px 0}
+.rx-controls output{float:right;padding:0 0 0 10px;color:var(--mint)}
+.rx-chart{height:clamp(190px,28vw,275px);margin-top:1rem}
+#rx-map{display:block;width:100%;height:100%}
+#space-receiver .rx-line{font-size:12px;color:#c0dbef;margin:2px 0 18px}
+.rx-line i{display:inline-block;width:42px;height:7px;background:linear-gradient(90deg,#0a142d,#314681,#1abbae,#ffdc73,#fffbe3)}
+.rx-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;color:#9fbad1;font-size:.85em}
+.rx-stats b{display:block;color:#fff;font:600 1.13rem/1.6 ui-monospace,monospace}
+#rx-verdict{color:var(--mint);margin:12px 0;border-left:3px solid;padding-left:10px}
+#space-receiver .rx-footer{font-size:.88em;justify-content:flex-end}
+#rx-time{margin-right:auto;color:#c0dbef}
+#space-receiver .rx-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+.rx-controls label:nth-child(2){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px}
+@media(max-width:540px){
+  #space-receiver .rx-controls{gap:12px}
+  .rx-controls output{display:block;float:none;padding-left:0}
+  #rx-time{width:100%}
+  #space-receiver .rx-footer button{flex:1}
+}
+</style>
+<script>
+(() => {
+  const root = document.querySelector('#space-receiver');
+  const el = id => root.querySelector('#rx-' + id);
+  const show = (id, value) => {el(id).textContent = value;};
+  const canvas = el('map');
+  const ctx = canvas.getContext('2d');
+  const snr = el('snr'), count = el('n'), doppler = el('shift'), signal = el('signal');
+  const palette = [[10,20,45],[49,70,129],[26,187,174],[255,220,115],[255,251,227]];
+  const db = p => 10 * Math.log10(Math.max(1e-12, p));
+  const bins = 129, len = 1024 + bins - 1;
+  let mode = 0, seed = 18, frame, pending;
+  function draw() {
+    if (!frame) return;
+    const {power, top, row, lag, step} = frame;
+    const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w*dpr);
+    canvas.height = Math.round(h*dpr);
+    ctx.scale(dpr,dpr);
+    const left = 49, width = w-left-8, height = h-34;
+    const dx = width/bins, dy = height/(2*top+1);
+    ctx.font = '12px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#c0dbef';
+    ctx.fillText('Hz',left-7,11);
+    for (let j=-top; j<=top; j++) {
+      const y = 15+(top-j)*dy;
+      if (j%10 === 0) {
+        ctx.fillStyle = '#d6e7f8';
+        ctx.fillText(j*step,left-7,y+dy/2+4);
+      }
+      for (let k=0; k<bins; k++) {
+        const z = Math.max(0,Math.min(3.9999,4*(db(power[(j+top)*bins+k])+8)/25));
+        const i = Math.floor(z);
+        const rgb = palette[i].map((v,c) => Math.round(v+(z-i)*(palette[i+1][c]-v)));
+        ctx.fillStyle = 'rgb('+rgb.join(',')+')';
+        ctx.fillRect(left+k*dx,y,dx+0.6,dy+0.6);
+      }
+    }
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#d6e7f8';
+    for (let k=0; k<bins; k+=32) ctx.fillText(k,left+(k+0.5)*dx,h-3);
+    const x = left+(lag+0.5)*dx, y = 15+(top-row+0.5)*dy;
+    ctx.beginPath();
+    ctx.arc(x,y,8,0,2*Math.PI);
+    ctx.strokeStyle='#071429'; ctx.lineWidth=4; ctx.stroke();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+  }
+  function compute() {
+    const [fs,start,shift] = mode ? [65536,37,-768] : [1024,73,6];
+    const step = fs/1024, n = +count.value, top = doppler.checked ? 20 : 0;
+    const amp = signal.checked ? 10**(+snr.value/20) : 0;
+    let state = 18;
+    const uniform = () => ((state = (Math.imul(1664525,state)+1013904223)>>>0)+0.5)/2**32;
+    const code = Float64Array.from({length:1024}, () => uniform()>0.5 ? 1 : -1);
+    state = seed;
+    const re = new Float64Array(len), im = new Float64Array(len);
+    for (let i=0; i<1024; i++) uniform();
+    for (let i=0; i<len; i++) {
+      const r = Math.sqrt(-Math.log(uniform())), angle = 2*Math.PI*uniform();
+      const chip = amp*(code[i-start] || 0), phase = 2*Math.PI*shift*i/fs;
+      re[i] = r*Math.cos(angle)+chip*Math.cos(phase);
+      im[i] = r*Math.sin(angle)+chip*Math.sin(phase);
+    }
+    const power = new Float64Array((2*top+1)*bins);
+    const a = new Float64Array(len), b = new Float64Array(len);
+    let peak = -1, row = 0, lag = 0;
+    for (let j=-top; j<=top; j++) {
+      for (let i=0; i<len; i++) {
+        const angle = 2*Math.PI*j*step*i/fs, c = Math.cos(angle), s = Math.sin(angle);
+        a[i] = re[i]*c+im[i]*s;
+        b[i] = im[i]*c-re[i]*s;
+      }
+      for (let k=0; k<bins; k++) {
+        let x = 0, y = 0;
+        for (let t=0; t<n; t++) {
+          x += a[t+k]*code[t];
+          y += b[t+k]*code[t];
+        }
+        const p = (x*x+y*y)/n;
+        power[(j+top)*bins+k] = p;
+        if (p>peak) {peak=p; row=j; lag=k;}
+      }
+    }
+    frame = {power,top,row,lag,step};
+    draw();
+    const threshold = Math.log(power.length/0.01);
+    const detected = peak >= threshold;
+    const offset = (lag-64)/fs;
+    const result = mode ? 'Frame offset '+(offset*1e6).toFixed(1)+' µs from prediction.'
+                        : 'Two-way time '+(1200+offset).toFixed(6)+' s. Range correction '+(299792.458*offset/2).toFixed(1)+' km.';
+    show('db',snr.value+' dB');
+    show('delay',lag+' samples');
+    show('hz',row*step+' Hz');
+    show('peak',db(peak).toFixed(2)+' dB');
+    show('cut',db(threshold).toFixed(2)+' dB');
+    show('time', (1000*n/fs).toFixed(3).replace(/\.?0+$/,'')+' ms · '+power.length.toLocaleString('en-US')+' cells');
+    const msg = !detected ? 'Below threshold. No arrival reported.'
+              : !signal.checked ? 'False alarm. Only noise was present.'
+              : lag!==start ? 'Above threshold, but the winning delay misses the injected start.'
+              : 'Delay recovered. '+result;
+    show('verdict',msg);
+    el('verdict').style.color = detected && signal.checked && lag===start ? '#6ee9df' : '#ffcf8c';
+    root.querySelector('.rx-caption').textContent = (mode ? 'One-way frame sync' : 'Two-way ranging')+
+      ' · '+fs.toLocaleString('en-US')+' samples/s · '+(signal.checked ? 'Injected at sample '+start+', '+shift+' Hz' : 'Noise only');
+    canvas.setAttribute('aria-label','Peak at sample '+lag+', '+row*step+' Hz. '+msg);
+  }
+  function update() {
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(compute);
+  }
+  root.querySelectorAll('[data-mode]').forEach(btn => btn.onclick = () => {
+    mode = +btn.dataset.mode;
+    root.dataset.mode = mode;
+    root.querySelectorAll('button[data-mode]').forEach(b => b.setAttribute('aria-pressed',String(+b.dataset.mode===mode)));
+    update();
+  });
+  root.addEventListener('input',update);
+  el('noise').onclick = () => {seed++; update();};
+  el('reset').onclick = () => {
+    seed=18; snr.value=-15; count.value=1024; signal.checked=doppler.checked=true;
+    root.querySelector('button[data-mode="0"]').click();
+  };
+  new ResizeObserver(draw).observe(canvas);
+  compute();
+})();
+</script>

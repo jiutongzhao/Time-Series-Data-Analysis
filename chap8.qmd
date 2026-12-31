@@ -713,3 +713,72 @@ flowchart TD
 
 
 <div STYLE="page-break-after: always;"></div>
+
+## From three measured components to a wave normal {#mms-chorus}
+
+The [Arase chorus example](gallery/chorus_svd.qmd) shows a complete survey plot. Here we reproduce the central calculation on a different observation with both instruments available. The [MMS1 data file](Data/mms1_chorus.npz) contains a four-second burst beginning at 02:49:54.035 UTC on 19 June 2018, during a [documented interval of chorus activity](https://doi.org/10.1029/2021GL092850). The [MMS Science Data Center](https://lasp.colorado.edu/mms/sdc/public/about/how-to/) supplies both Level 2 records. The search coil measures three fluctuating components at a nominal 8192 Hz. The fluxgate gives the background field. Both use geocentric solar ecliptic (GSE) axes and nT.
+
+1. **PCA.** The lowest-variance eigenvector of the waveform covariance is a candidate normal to the fluctuation plane over four seconds.
+2. **Select a packet.** Compute a Hann STFT and locate the largest summed component power between 120 and 350 Hz. Each 512-sample frame spans 62.5 ms. The hop is 15.625 ms.
+3. **Average the spectral matrix.** Each column of $C$ holds three complex coefficients. Combine three frequency bins and five frames in $S=CC^\dagger/15$. Overlapping windows make these samples correlated.
+4. **Fit a real direction.** Minimize $\|S\mathbf n\|$ over real unit vectors by stacking the real and imaginary parts. The last right singular vector is the local normal. Compare its acute angle to the mean fluxgate direction with the PCA estimate.
+
+<!-- fig-tabset:figure_mms_chorus.png -->
+::: {.panel-tabset}
+
+### Figure
+
+<img src="Figure/figure_mms_chorus.png" alt="MMS1 burst spectrum and normalized singular values for the selected packet" width="100%"/>
+
+### Code
+
+```python
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+
+record = np.load('Data/mms1_chorus.npz')
+x = record['wave'].astype(float)  # (samples, GSE components), nT
+fs = int(record['fs'])
+b0 = record['field'].mean(axis=0)
+b0 /= np.linalg.norm(b0)
+variance, axes = np.linalg.eigh(np.cov(x.T))
+pca_normal = axes[:, 0]
+def angle(normal):
+    return np.degrees(np.arccos(np.clip(abs(normal @ b0), 0, 1)))
+
+# Z has shape (3, frequency, time). Use only complete Hann windows.
+f, t, Z = signal.stft(x.T, fs, nperseg=512, noverlap=384, boundary=None, padded=False)
+power = (abs(Z)**2).sum(axis=0)
+band = np.flatnonzero((f >= 120) & (f <= 350))
+i, j = np.unravel_index(power[band].argmax(), power[band].shape)
+i = band[i]
+# Average 3 neighbouring frequencies and 5 time frames.
+C = Z[:, i-1:i+2, j-2:j+3].reshape(3, -1)
+S = C @ C.conj().T / C.shape[1]
+_, w, vh = np.linalg.svd(np.vstack((S.real, S.imag)), full_matrices=False)
+normal = vh[-1]
+planarity = 1 - np.sqrt(w[-1] / w[0])
+ellipticity = w[1] / w[0]
+print(f'Peak {f[i]:.0f} Hz at {t[j]:.3f} s, PCA {angle(pca_normal):.1f}°')
+print(f'Local angle {angle(normal):.1f}°, planarity {planarity:.3f}, ratio {ellipticity:.3f}')
+
+fig, (spec, modes) = plt.subplots(1, 2, figsize=(9, 3.7),
+                                gridspec_kw={'width_ratios': [2, 1]}, layout='constrained')
+level = 10 * np.log10(np.maximum(power / power[band].max(), 1e-8))
+image = spec.pcolormesh(t, f[:33], level[:33], cmap='magma', vmin=-55, vmax=0)
+spec.scatter(t[j], f[i], s=100, edgecolors='cyan', facecolors='none')
+spec.set(xlabel='Seconds from start', ylabel='Frequency (Hz)')
+fig.colorbar(image, ax=spec, label='dB relative to selected peak')
+modes.bar([1, 2, 3], w / w[0], color=['#155da5', '#5990b4', '#b64218'])
+modes.set(xticks=[1, 2, 3], xlabel='Singular value index', ylabel='Relative magnitude',
+          yscale='log', title=f'Local angle {angle(normal):.1f}°')
+fig.savefig('Figure/figure_mms_chorus.png', dpi=180)
+plt.show()
+```
+
+:::
+
+The selected peak is **176 Hz at 2.125 s**. The full-record PCA normal makes an **8.0°** angle to the mean field. The packet gives **11.3°**, planarity **0.932** and a middle-to-largest singular value ratio of **0.952**. The first two singular values are close and the third is small, consistent with nearly circular fluctuations confined to a plane.
+
+These are estimates at different scales. The magnetic data constrain an axis up to sign. They do not determine the magnitude of the wave vector, its propagation sense, or a signed handedness from the singular values alone. A mixture of waves or a nearly linear fluctuation can make the minimum direction ambiguous. Change the averaging region and check whether the normal is stable.

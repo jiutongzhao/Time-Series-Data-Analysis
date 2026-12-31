@@ -88,6 +88,7 @@ def make_block(orig_text: str, name: str, entry: dict) -> str:
     code = entry["code"].rstrip()
     nb = entry.get("notebook", "?")
     cell = entry.get("cell", "?")
+    label = entry.get("source", f"{nb} · cell {cell}")
     return (
         f"<!-- fig-tabset:{name} -->\n"
         "::: {.panel-tabset}\n"
@@ -96,7 +97,7 @@ def make_block(orig_text: str, name: str, entry: dict) -> str:
         "\n"
         f"{orig_text.strip()}\n"
         "\n"
-        f"### Code  <small>{nb} · cell {cell}</small>\n"
+        f"### Code  <small>{label}</small>\n"
         "\n"
         "```python\n"
         f"{code}\n"
@@ -176,7 +177,7 @@ def wrap_qmd(text: str, code_map: Dict[str, dict]) -> tuple[str, int]:
 # ---- driver ----------------------------------------------------------
 
 def main(repo_root: Path) -> None:
-    code_map = load_map(repo_root / "figure_code_map.js")
+    code_map = load_map(repo_root / "js" / "figure_code_map.js")
     print(f"Loaded {len(code_map)} figure -> code entries")
 
     files = sorted(repo_root.glob("chap*.qmd")) + [repo_root / "index.qmd"]

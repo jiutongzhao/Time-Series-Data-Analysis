@@ -9,12 +9,16 @@ format:
 <style>
 /* landing page only: widen the reading column so the grids can breathe */
 main.content { max-width: 62rem; }
+@media (min-width: 901px) {
+  main.content .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  main.content .gallery-card-img { aspect-ratio: 2 / 1; object-position: center; }
+}
 </style>
 
 <div class="hero">
 <img src="Figure/figure_icon.png" class="hero-logo" alt="logo"/>
 <h1 class="hero-title">Practical Spectral Analysis<br/><span class="hero-accent">with Python</span></h1>
-<p class="hero-tag">See it. Hear it. Compute it. A hands-on guide to signals and spectra — every concept demonstrated on real data, every figure backed by runnable code.</p>
+<p class="hero-tag">See it. Hear it. Compute it. A hands-on guide to signals and spectra — with real measurements, interactive figures and Python examples.</p>
 <div class="hero-actions">
 <a class="hero-btn hero-btn-primary" href="chap0_preface.qmd">Start reading →</a>
 <a class="hero-btn hero-btn-ghost" href="gallery.qmd">Browse the gallery</a>
@@ -23,9 +27,9 @@ main.content { max-width: 62rem; }
 </div>
 
 <div class="stat-strip">
-<div class="stat"><span class="stat-num">8</span><span class="stat-label">chapters</span></div>
-<div class="stat"><span class="stat-num">25</span><span class="stat-label">worked examples</span></div>
-<div class="stat"><span class="stat-num">120+</span><span class="stat-label">figures with code</span></div>
+<div class="stat"><span class="stat-num">10</span><span class="stat-label">chapters</span></div>
+<div class="stat"><span class="stat-num">30</span><span class="stat-label">worked examples</span></div>
+<div class="stat"><span class="stat-num">90+</span><span class="stat-label">illustrations</span></div>
 <div class="stat"><span class="stat-num">▶</span><span class="stat-label">audio · video · animation</span></div>
 </div>
 
@@ -37,12 +41,12 @@ Signals are everywhere — heard in a bird's song, felt in an earthquake, record
 <div class="feat-card">
 <div class="feat-icon">&lt;/&gt;</div>
 <div class="feat-title">Code-first</div>
-<p class="feat-desc">Every figure is reproducible — click any plot to see the exact source that made it, or open the companion notebooks.</p>
+<p class="feat-desc">Open a plot to inspect it. Where source code is available, use the code button to copy it into your notebook.</p>
 </div>
 <div class="feat-card">
 <div class="feat-icon">∿</div>
 <div class="feat-title">Real data</div>
-<p class="feat-desc">LIGO strain, CMB sky maps, Arase spacecraft waveforms, earthquakes, sunspots, piano strings, bird song — not toy sinusoids.</p>
+<p class="feat-desc">LIGO strain, CMB sky maps, Arase spacecraft waveforms, earthquakes, sunspots, piano strings, and bird song.</p>
 </div>
 <div class="feat-card">
 <div class="feat-icon">♪</div>
@@ -53,46 +57,53 @@ Signals are everywhere — heard in a bird's song, felt in an earthquake, record
 
 ## From the gallery
 
-Three of the twenty-five end-to-end examples — real data, working code, and the resulting figure:
+Try the interactive receiver or explore three more examples with Python code and plots.
 
 ::: {.gallery-grid}
 
 <div class="gallery-card">
+<a href="gallery/space_links.qmd">
+<img class="gallery-card-img" src="Figure/covers/space_links.svg" alt="A tracking dish, spacecraft and the two-way radio path"></a>
+<div class="gallery-card-body">
+<div class="gallery-card-title">NASA DSN &amp; SpaceX Starlink</div>
+<p class="gallery-card-desc">Tune a simulated receiver to find a spacecraft below the noise. Recover a deep-space range correction or a low-orbit frame offset.</p>
+<span class="gallery-card-tag">Ch.6 · Interactive matched filter</span>
+</div>
+</div>
+
+<div class="gallery-card">
 <a href="gallery/gravitational_waves.qmd">
-<img class="gallery-card-img" src="Figure/covers/gravitational_waves.png" alt="GW150914 wavelet Q-scan">
+<img class="gallery-card-img" src="Figure/covers/gravitational_waves.png" alt="GW150914 wavelet Q-scan"></a>
 <div class="gallery-card-body">
 <div class="gallery-card-title">Gravitational Waves (GW150914)</div>
 <p class="gallery-card-desc">Morlet-wavelet Q-scan of LIGO's first detection — the black-hole inspiral chirp, with a 3σ significance contour.</p>
 <span class="gallery-card-tag">Ch.7 · CWT</span>
 </div>
-</a>
 </div>
 
 <div class="gallery-card">
 <a href="gallery/cmb.qmd">
-<img class="gallery-card-img" src="Figure/covers/cmb.png" alt="Cosmic Microwave Background">
+<img class="gallery-card-img" src="Figure/covers/cmb.png" alt="Cosmic Microwave Background"></a>
 <div class="gallery-card-body">
 <div class="gallery-card-title">Cosmic Microwave Background</div>
 <p class="gallery-card-desc">The Wiener–Khinchin theorem on the sphere: recovering the CMB acoustic-peak power spectrum from the oldest light in the Universe.</p>
 <span class="gallery-card-tag">Ch.3 · Angular Power Spectrum</span>
 </div>
-</a>
 </div>
 
 <div class="gallery-card">
 <a href="gallery/sound_localization.qmd">
-<img class="gallery-card-img" src="Figure/covers/sound_localization.png" alt="Binaural sound localization">
+<img class="gallery-card-img" src="Figure/covers/sound_localization.png" alt="Binaural sound localization"></a>
 <div class="gallery-card-body">
 <div class="gallery-card-title">Hearing Direction (ITD &amp; ILD)</div>
 <p class="gallery-card-desc">A voice walks left↔right in your headphones while STFT difference spectra show the time and intensity cues your brain is using.</p>
 <span class="gallery-card-tag">Ch.8 · Cross-Spectral Phase</span>
 </div>
-</a>
 </div>
 
 :::
 
-<p class="gallery-more"><a href="gallery.qmd">Browse all 25 examples →</a></p>
+<p class="gallery-more"><a href="gallery.qmd">Browse all 30 examples →</a></p>
 
 ## The chapters
 
@@ -102,14 +113,16 @@ Three of the twenty-five end-to-end examples — real data, working code, and th
 <a class="chap-card" href="chap3.qmd"><span class="chap-num">3</span><span class="chap-name">Power Spectral Density</span><span class="chap-desc">Welch's method, Wiener–Khinchin, windowing</span></a>
 <a class="chap-card" href="chap4.qmd"><span class="chap-num">4</span><span class="chap-name">More about FFT</span><span class="chap-desc">fast algorithms, convolution, solving PDEs spectrally</span></a>
 <a class="chap-card" href="chap5.qmd"><span class="chap-num">5</span><span class="chap-name">Noise</span><span class="chap-desc">white to red: coloured noise, power laws, significance</span></a>
-<a class="chap-card" href="chap6.qmd"><span class="chap-num">6</span><span class="chap-name">Signal Processing</span><span class="chap-desc">filter design, Hilbert transform, decimation</span></a>
+<a class="chap-card" href="chap6.qmd"><span class="chap-num">6</span><span class="chap-name">Signal Processing</span><span class="chap-desc">matched filtering, spacecraft links, Hilbert transform, decimation</span></a>
 <a class="chap-card" href="chap7.qmd"><span class="chap-num">7</span><span class="chap-name">Time-Frequency Analysis</span><span class="chap-desc">STFT, wavelets, phase retrieval, DWT denoising</span></a>
 <a class="chap-card" href="chap8.qmd"><span class="chap-num">8</span><span class="chap-name">Multi-Channel Signals</span><span class="chap-desc">coherence, cross-spectral phase, SVD wave analysis</span></a>
+<a class="chap-card" href="chap9.qmd"><span class="chap-num">9</span><span class="chap-name">Usage Examples</span><span class="chap-desc">measure the time delay between two LIGO detectors</span></a>
+<a class="chap-card" href="chap10.qmd"><span class="chap-num">10</span><span class="chap-name">Spectral Transforms and Geometry</span><span class="chap-desc">radial spectra, tomographic reconstruction, spherical harmonics</span></a>
 <a class="chap-card" href="chap10_appendix.qmd"><span class="chap-num">A</span><span class="chap-name">Appendix &amp; Reference</span><span class="chap-desc">naming conventions, cheat sheets, further reading</span></a>
 </div>
 
 ## How to read this book
 
-Each chapter pairs prose and mathematics with executable Python. Figures are interactive — **click any figure to view the code that generated it**. Examples that make sound come with the audio embedded, so you can verify claims with your own ears. If you want to run things yourself, the companion Jupyter notebooks contain every figure-generating cell, using only standard libraries: `numpy`, `scipy`, `matplotlib`, `pywavelets`, and friends.
+Click a figure to zoom in. Use **view code** on supported plots or follow the Code tabs in each chapter. To run an example locally, start in the repository root so that Python can find the files in `Data/`. [Chapter 9](chap9.qmd) includes a downloadable notebook and both input records. [Chapter 10](chap10.qmd) includes three experiments that generate their own inputs.
 
 New here? Begin with the [Preface](chap0_preface.qmd) for the roadmap, or jump straight into [Chapter 1](chap1.qmd) — the sampling theorem is where every measured signal begins.

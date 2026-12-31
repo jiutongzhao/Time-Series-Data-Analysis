@@ -480,6 +480,18 @@ window.Quarto = {
   </div>
 </li>
         <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="../chap9.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Usage Examples</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="../chap10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Spectral Transforms</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
  <span class="menu-text">Reference</span>
   </li>
         <li class="sidebar-item">
@@ -535,7 +547,7 @@ window.Quarto = {
 <hr>
 <section id="background" class="level2">
 <h2 class="anchored" data-anchor-id="background">Background</h2>
-<p>Daily sunspot counts have been recorded continuously since 1749, making them one of the longest instrumental time series in science. The data exhibit a well-known ~11-year solar cycle (the Schwabe cycle), plus hints of longer cycles (Hale ~22 yr, Gleissberg ~87 yr) buried in broadband variability. A direct DFT of 300 years of data is noisy; Welch’s method trades some frequency resolution for dramatically reduced variance.</p>
+<p>The daily sunspot file begins in 1818, making them one of the longest instrumental time series in science. The data exhibit a well-known ~11-year solar cycle (the Schwabe cycle), plus hints of longer cycles (Hale ~22 yr, Gleissberg ~87 yr) buried in broadband variability. A direct DFT of two centuries of data is noisy; Welch’s method trades some frequency resolution for dramatically reduced variance.</p>
 </section>
 <section id="key-idea" class="level2">
 <h2 class="anchored" data-anchor-id="key-idea">Key idea</h2>
@@ -553,10 +565,10 @@ window.Quarto = {
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># SIDC daily total sunspot number; col 3 = decimal year, col 4 = sunspot number</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>sn_df <span class="op">=</span> pd.read_csv(<span class="st">'docs/Data/SN_d_tot_V2.0.txt'</span>, header<span class="op">=</span><span class="va">None</span>, sep<span class="op">=</span><span class="vs">r'</span><span class="dv">\s</span><span class="op">+</span><span class="vs">'</span>,</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>                    on_bad_lines<span class="op">=</span><span class="st">'skip'</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>sn_df <span class="op">=</span> pd.read_csv(<span class="st">'Data/SN_d_tot_V2.0.txt'</span>, header<span class="op">=</span><span class="va">None</span>, sep<span class="op">=</span><span class="vs">r'</span><span class="dv">\s</span><span class="op">+</span><span class="vs">'</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>                    usecols<span class="op">=</span><span class="bu">range</span>(<span class="dv">5</span>))</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>year <span class="op">=</span> sn_df.iloc[:, <span class="dv">3</span>].to_numpy(<span class="bu">float</span>)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>sn   <span class="op">=</span> sn_df.iloc[:, <span class="dv">4</span>].to_numpy(<span class="bu">float</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>sn <span class="op">=</span> sn_df.iloc[:, <span class="dv">4</span>].replace(<span class="op">-</span><span class="dv">1</span>, np.nan).interpolate(limit_direction<span class="op">=</span><span class="st">"both"</span>).to_numpy(<span class="bu">float</span>)</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Welch PSD over ~8 long segments: enough averaging to tame the variance, with</span></span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># segments long enough to keep resolution from the 11-year cycle down to days.</span></span>
@@ -602,7 +614,7 @@ window.Quarto = {
 </section>
 <section id="a-closer-look-at-the-multi-decadal-cycles" class="level2">
 <h2 class="anchored" data-anchor-id="a-closer-look-at-the-multi-decadal-cycles">A closer look at the multi-decadal cycles</h2>
-<p>Re-expressing the same estimate with the period axis in <strong>years</strong> and zooming to long periods separates the two magnetic cycles: the 11-year <strong>Schwabe</strong> cycle and the 22-year <strong>Hale</strong> cycle (two Schwabe cycles with reversed magnetic polarity).</p>
+<p>Compare two reference periods, the 11-year Schwabe cycle and the 22-year Hale magnetic cycle. How much can a 30-year window resolve?</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Welch with 30-year segments, period axis in years</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>f, Pxx <span class="op">=</span> scipy.signal.welch(sn, fs<span class="op">=</span><span class="fl">1.0</span>, window<span class="op">=</span><span class="st">'hann'</span>,</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                            nperseg<span class="op">=</span><span class="dv">365</span> <span class="op">*</span> <span class="dv">30</span>, noverlap<span class="op">=</span><span class="dv">365</span> <span class="op">*</span> <span class="dv">15</span>, scaling<span class="op">=</span><span class="st">'density'</span>)</span>
@@ -620,11 +632,11 @@ window.Quarto = {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../Figure/figure_sunspot.png" class="img-fluid figure-img"></p>
-<figcaption>Welch PSD in period-years, showing the 11-year Schwabe and 22-year Hale cycles</figcaption>
+<figcaption>Welch PSD in period-years, with the 11-year and 22-year reference periods</figcaption>
 </figure>
 </div>
 </div>
-<p>The dominant peak at 11 years stands more than two orders of magnitude above the local continuum; the secondary peak near 22 years is the full Hale magnetic cycle.</p>
+<p>With a 30-year window the first two nonzero Fourier bins correspond to 30 and 15 years. The 22-year marker falls between them. These counts alone cannot resolve a distinct 22-year peak at this resolution.</p>
 <hr>
 <p><em>See <a href="../chap3.html">Chapter 3</a> for Welch’s method, confidence intervals, and the Wiener–Khinchin theorem.</em></p>
 
@@ -1221,8 +1233,7 @@ document.addEventListener("dblclick", function (e) {
 </script>
 <!-- Click-to-zoom lightbox for all content images.
      Wheel / pinch / double-click to zoom, drag to pan, Esc to close.
-     For figure_*.png a "view code" button lazy-loads js/figure_code_map.js
-     (~200 KB, only on first use) and shows the generating notebook cell. -->
+     On first zoom, load js/figure_code_map.js and offer code for mapped figures. -->
 <script>
 (function () {
   "use strict";
@@ -1248,7 +1259,7 @@ document.addEventListener("dblclick", function (e) {
     var s = document.createElement("script");
     s.src = SITE_ROOT + "js/figure_code_map.js";
     s.onload = s.onerror = function () {
-      mapState = 2;
+      mapState = window.__figureCodeMap ? 2 : 0;
       mapCbs.forEach(function (f) { f(); });
       mapCbs = [];
     };
@@ -1261,6 +1272,7 @@ document.addEventListener("dblclick", function (e) {
 
   /* ---------- overlay ---------- */
   var overlay, stage, pic, caption, codeBtn, copyBtn, codePanel, codeSrc, codeBody;
+  var opener;
   var scale = 1, tx = 0, ty = 0, fitW = 0, fitH = 0;
   var pointers = new Map(), pinchDist = 0;
   // pointer capture retargets the post-drag click to the stage; this flag
@@ -1271,6 +1283,9 @@ document.addEventListener("dblclick", function (e) {
     if (overlay) return;
     overlay = document.createElement("div");
     overlay.className = "lb-overlay hidden";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Figure viewer");
     overlay.innerHTML =
       '<div class="lb-toolbar">' +
       '<span class="lb-caption"></span>' +
@@ -1299,7 +1314,14 @@ document.addEventListener("dblclick", function (e) {
       if (e.target === stage) close();               // click beside the image
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !overlay.classList.contains("hidden")) close();
+      if (overlay.classList.contains("hidden")) return;
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        var buttons = Array.from(overlay.querySelectorAll("button")).filter(b => b.offsetWidth);
+        var next = buttons.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1);
+        buttons[(next + buttons.length) % buttons.length].focus();
+        e.preventDefault();
+      }
     });
 
     stage.addEventListener("wheel", onWheel, { passive: false });
@@ -1426,38 +1448,38 @@ document.addEventListener("dblclick", function (e) {
       codeBtn.innerHTML = "&lt;/&gt; view code";
       return;
     }
-    var name = basename(pic.src);
-    loadMap(function () {
-      var entry = (window.__figureCodeMap || {})[name];
-      if (entry) {
-        codeSrc.textContent = entry.notebook + " · cell " + entry.cell;
-        codeBody.textContent = entry.code;
-        copyBtn.style.display = "";
-      } else {
-        codeSrc.textContent = "no source recorded";
-        codeBody.textContent = "# No generating code found for this figure.";
-        copyBtn.style.display = "none";
-      }
-      codePanel.classList.remove("hidden");
-      codeBtn.innerHTML = "↩ back to image";
-    });
+    var entry = window.__figureCodeMap[basename(pic.src)];
+    codeSrc.textContent = entry.source || entry.notebook + " · cell " + entry.cell;
+    codeBody.textContent = entry.code;
+    copyBtn.style.display = "";
+    codePanel.classList.remove("hidden");
+    codePanel.scrollTop = 0;
+    codeBtn.innerHTML = "↩ back to image";
   }
 
   /* ---------- open / close ---------- */
   function open(img) {
     build();
+    opener = img;
     codePanel.classList.add("hidden");
     copyBtn.style.display = "none";
     codeBtn.innerHTML = "&lt;/&gt; view code";
     suppressClose = false;
     var name = basename(img.currentSrc || img.src);
-    codeBtn.style.display = /^figure_.+\.(png|jpe?g|gif|svg)$/i.test(name) ? "" : "none";
+    codeBtn.style.display = "none";
+    loadMap(function () {
+      if (opener === img && (window.__figureCodeMap || {})[name]) {
+        codeBtn.style.display = "";
+      }
+    });
     caption.textContent = img.getAttribute("alt") || name;
+    pic.alt = caption.textContent;
     pointers.clear();
     pic.style.transform = "";
     pic.src = img.currentSrc || img.src;
     overlay.classList.remove("hidden");
     document.documentElement.style.overflow = "hidden";
+    overlay.querySelector(".lb-close").focus();
     if (pic.complete && pic.naturalWidth) fit();
     else pic.onload = fit;
   }
@@ -1465,7 +1487,9 @@ document.addEventListener("dblclick", function (e) {
   function close() {
     overlay.classList.add("hidden");
     document.documentElement.style.overflow = "";
-    pic.src = "";
+    pic.removeAttribute("src");
+    opener.focus({preventScroll: true});
+    opener = null;
   }
 
   /* ---------- attach to content images ---------- */
@@ -1474,6 +1498,15 @@ document.addEventListener("dblclick", function (e) {
       if (img.closest("a") || img.closest("nav") || img.closest(".hero")) return;
       if (img.classList.contains("no-zoom")) return;
       img.classList.add("lb-zoomable");
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-label", "Zoom " + (img.alt || basename(img.src)));
+      img.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open(img);
+        }
+      });
       img.addEventListener("click", function (e) {
         e.preventDefault();
         open(img);

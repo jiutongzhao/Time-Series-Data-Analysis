@@ -1,6 +1,6 @@
 # Processing of the signal
 
-## Reconstruction and Interpolation [`scipy.interpolate`]
+## Reconstruction and Interpolation [`scipy.interpolate`] {#reconstruction-and-interpolation}
 
 **Interpolation** is the process of estimating unknown values between discrete data points. In scientific data analysis, especially in signal processing and time series studies, interpolation plays a vital role in resampling, aligning datasets, filling gaps, and reconstructing higher-resolution signals from coarse measurements.
 
@@ -282,7 +282,7 @@ Decide along three axes — **phase**, **transition sharpness**, and **causality
 
 **Special case:** impulsive spikes / outliers (salt-and-pepper) are not a frequency-band problem — use the nonlinear **median** filter, which removes spikes without smearing genuine edges.
 
-**Special case:** you know the *exact waveform* you are looking for and only need to detect it / time it — no band-selection filter is optimal; use the **matched filter** (correlate with the template, below).
+If you know the waveform, use a [matched filter](#matched-filter) to estimate its arrival time.
 
 The catch with sharper magnitude responses (Chebyshev, elliptic) is increasingly nonlinear phase and ringing near edges, so the axis-1 question always wins over axis-2.
 :::
@@ -517,57 +517,43 @@ plt.show()
 
 
 
-## [Matched Filter](https://en.wikipedia.org/wiki/Matched_filter) [`scipy.signal.correlate`]
+## Matched filtering {#matched-filter}
 
-All the filters above are designed from one piece of prior knowledge: *which frequency band the signal occupies*. The **<u>*matched filter*</u>** answers a different question: **you know the exact waveform** $s[n]$ you are looking for — a radar echo, a spreading code, a gravitational-wave chirp — and want to decide *whether* and *when* it occurs inside a noisy record. For that task, no band-selection filter is optimal.
-
-Among all linear filters, the one that maximizes the output signal-to-noise ratio at the moment of decision (for additive white noise) has the impulse response
+A radar pulse, a spacecraft ranging code and a gravitational-wave model all give us a waveform to look for. Suppose a record contains a shifted copy of a known template $s$ of length $M$, with unknown amplitude $A$ and additive noise. For each candidate start $k$, compute
 
 $$
-h[n] = s^*[N - n],
+y[k]=\sum_{n=0}^{M-1} x[k+n]s^*[n],\qquad E_s=\sum_{n=0}^{M-1}|s[n]|^2.
 $$
 
-the **time-reversed, conjugated template** (the proof is one line of Cauchy–Schwarz). Convolving with a time-reversed template is the same thing as **correlating with the template itself** — so in practice the matched filter is simply
+This is the [cross-correlation](chap8.qmd) of the data with the template. The equivalent FIR filter has coefficients $h[n]=s^*[M-1-n]$. Its full convolution peaks at $k+M-1$. With `scipy.signal.correlate(x, s, mode="valid")`, index zero already means a template beginning at the first sample. There are $N-M+1$ complete alignments in $N$ samples.
+
+### Why this filter wins in white noise
+
+Take independent zero-mean noise with variance $\sigma^2$ per sample. A linear score with weights $w$ has output noise variance $\sigma^2\|w\|^2$. At the correct alignment, Cauchy–Schwarz gives
 
 $$
-y[k] = \sum_n x[n]\, s^*[n-k] \quad\Longrightarrow\quad \texttt{scipy.signal.correlate(x, s)},
+\mathrm{SNR}_{\rm out} =
+\frac{|A|^2|w^\dagger s|^2}{\sigma^2\|w\|^2}
+\leq \frac{|A|^2 E_s}{\sigma^2}.
 $$
 
-the cross-correlation of the data with the known waveform, evaluated at every candidate arrival time $k$. This is the same correlation function introduced in [Chapter 3](chap3.qmd) — used not to *describe* a signal, but to *find* one.
+Equality holds when $w$ is proportional to $s$. Dividing $y$ by $E_s$ estimates amplitude at a fixed lag. Dividing by $\sigma\sqrt{E_s}$ instead gives a score with unit noise variance. If the phase or polarity is unknown, search the magnitude of the correlation.
 
-### Processing Gain
-
-The remarkable property of the matched filter is that its output SNR depends **only on the template's energy**, $E = \sum |s[n]|^2$, not on its shape:
-
-$$
-\mathrm{SNR}_\text{out} = \frac{2E}{N_0},
-$$
-
-where $N_0$ is the noise power spectral density. Compared to the best band-pass filter (which keeps the whole band $B$ and therefore all the noise inside it), correlating over a template of duration $T$ improves the SNR by the **time–bandwidth product**:
-
-$$
-G \approx 10\log_{10}(BT)\ \text{dB}.
-$$
-
-A band-pass filter cannot exceed $BT \approx 1$ — this factor is exactly what coherent knowledge of the waveform buys. Make the template longer or wider-band and the gain grows without bound: with $BT = 450$ in the demo below, a chirp buried at $-15$ dB pops out at $+12$ dB; GPS receivers routinely dig signals out from **20 dB below the noise floor**.
-
-Two practical notes:
-
-- **Colored noise:** the derivation above assumes white noise. If the noise is colored, first **whiten** it — divide the spectrum by the noise PSD estimated as in [Chapter 5](chap5.qmd) — then match. This whitened matched filter, $y \propto \int \frac{\tilde{x}(f)\, \tilde{s}^*(f)}{S_n(f)}\, e^{2\pi i f t}\, df$, is literally how LIGO found GW150914 (see the [gravitational-wave example](gallery/gravitational_waves.qmd)).
-- **Unknown parameters:** if the template has unknown parameters (Doppler shift, chirp mass...), you must correlate against a **bank of templates** and search the parameter space — see the [GPS acquisition example](gallery/gps_acquisition.qmd), where the search runs over code phase × Doppler.
+**Try a 3-second chirp.** At 1 kHz we integrate 3,000 samples. The expected input power ratio within the pulse is $A^2 E_s/(M\sigma^2)$, about −15.3 dB. With a correct template the expected output ratio is about +19.4 dB. The gain over one average sample is $10\log_{10} M$. The familiar time–bandwidth estimate $10\log_{10}(BT)$ uses a different reference, noise already limited to the signal bandwidth. Here $BT=450$.
 
 <!-- fig-tabset:figure_matched_filter.png -->
 ::: {.panel-tabset}
 
 ### Figure
 
-<img src="Figure/figure_matched_filter.png" width="100%"/>
+<img src="Figure/figure_matched_filter.png" alt="Chirp template, noisy data, band-pass output and matched amplitude versus lag" width="100%"/>
 
 ### Code
 
 ```python
 import numpy as np
 import scipy.signal
+import matplotlib.pyplot as plt
 
 rng = np.random.default_rng(11)
 
@@ -595,11 +581,94 @@ mf  = scipy.signal.correlate(x, template, mode='valid') / np.sum(template**2)
 tmf = np.arange(mf.size) / fs              # candidate arrival times
 
 print(f'estimated arrival: {tmf[np.argmax(mf)]:.3f} s  (true: {tau} s)')
+
+fig, axes = plt.subplots(4, 1, figsize=(9, 6), layout='constrained')
+for ax, time, y, label in zip(axes, (tt, t, t, tmf), (template, x, x_bp, mf),
+                              ('Template', 'Received', 'Band-pass', 'Matched')):
+    ax.plot(time, y, lw=0.7, color='#155da5')
+    ax.set(ylabel=label, xlim=(0, time[-1]))
+for ax in axes[1:3]:
+    ax.axvspan(tau, tau + T, color='#e37d21', alpha=0.19)
+axes[-1].axvline(tau, ls='--', color='#b64218', label='Injected start')
+axes[-1].legend(frameon=False)
+axes[-1].set_xlabel('Candidate start (s)')
+fig.savefig('Figure/figure_matched_filter.png', dpi=180)
+plt.show()
 ```
 
 :::
 
-The band-pass attempt (panel c) fails for a fundamental reason: the chirp's own band is 150 Hz wide, so the filter must keep 150 Hz worth of noise — and the pulse stays buried. The matched filter (panel d) instead asks, at every shift, "does the data *look like the template* here?", accumulating evidence coherently over all $BT = 450$ independent degrees of freedom. The noise, having no reason to imitate a 3-second chirp, averages toward zero; the true alignment survives as a sharp spike at exactly $5.400$ s.
+The shaded interval shows where the chirp was added. A band-pass filter admits noise throughout the sweep. The matched filter combines samples with the expected phase and peaks at **5.400 s**. The last panel ends at 9 s because a complete three-second template must fit inside the record.
+
+**Try it.** Change only the receiver template's final frequency from 170 to 155 Hz after generating the data. Observe how the peak height and timing change. A bank of templates lets a receiver search over uncertain parameters.
+
+### Matching in colored noise {#matched-color}
+
+A large low-frequency fluctuation can dominate a correlation even when the higher frequencies carry more reliable timing. For stationary noise with spectrum $S_n(f)$, whiten **both** the record and the template by dividing each spectrum by $\sqrt{S_n(f)}$. Their cross-product then has a single inverse-PSD weight,
+
+$$
+y_w=\mathcal F^{-1}\!\left[\frac{X(f)S^*(f)}{S_n(f)}\right].
+$$
+
+For recorded data, estimate $S_n$ on quiet intervals with [Welch's method](chap3.qmd), floor very small estimates and pad for linear correlation. The [two-detector example](chap9.qmd) whitens each detector separately before comparing the records.
+
+Here the noise follows the [AR(1) model](chap5.qmd#mei-ar1) $v[n]=a v[n-1]+e[n]$ with unit-variance innovations. Applying $1-a z^{-1}$ recovers $e[n]$ directly. Filter the template with the same operator, padding one trailing zero to capture the filter tail. Both plots use the standard deviation of their own noise-only score.
+
+<!-- fig-tabset:figure_matched_color.png -->
+::: {.panel-tabset}
+
+### Figure
+
+<img src="Figure/figure_matched_color.png" alt="Two standardized correlations with the injected start marked in orange" width="100%"/>
+
+### Code
+
+```python
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(1)
+fs, m, start = 1000, 512, 1450
+u = np.arange(m) / fs
+s = signal.windows.tukey(m, 0.1) * signal.chirp(u, 10, m/fs, 310)
+a = 0.96
+noise = signal.lfilter([1], [1, -a], rng.normal(size=4512))[512:]
+x = noise.copy()
+x[start:start+m] += 0.5 * s
+
+# For AR(1) noise, first differences with coefficient a recover the innovations.
+xw = signal.lfilter([1, -a], [1], x)
+sw = signal.lfilter([1, -a], [1], np.r_[s, 0])
+# Include the final response sample and exclude the first data transient.
+lags = np.arange(1, x.size - m)
+raw = signal.correlate(x, s, mode='valid')[lags]
+white = signal.correlate(xw, sw, mode='valid')[lags]
+# Unit innovation variance gives Cov(noise[i], noise[j]) = a**abs(i-j)/(1-a**2).
+ac = signal.correlate(s, s, mode='full')
+raw /= np.sqrt(ac @ (a**np.abs(np.arange(1-m, m))) / (1-a*a))
+white /= np.linalg.norm(sw)
+print('Estimated starts:', lags[raw.argmax()], lags[white.argmax()])
+print('Scores at injection:', raw[start-1], white[start-1])
+
+fig, ax = plt.subplots(2, 1, figsize=(8, 4), sharex=True, layout='constrained')
+for panel, z, label, color in zip(ax, (raw, white), ('Direct', 'Whitened'),
+                                  ('#687687', '#00766c')):
+    panel.plot(lags/fs, z, lw=0.8, color=color)
+    panel.axvline(start/fs, color='#c85120', ls='--', lw=1)
+    panel.set(ylabel=label + ' score', ylim=(-6, 11))
+ax[-1].set_xlabel('Candidate start (s)')
+fig.savefig('Figure/figure_matched_color.png', dpi=180)
+plt.show()
+```
+
+:::
+
+At the injected start of **1.450 s** the score rises from **3.06** to **8.16** noise standard deviations. In this realization the unweighted maximum occurs at 0.174 s. The whitened maximum recovers the injected start. The optimality result concerns expected SNR, so individual noise realizations can differ.
+
+### When is a peak convincing?
+
+A high score at one preselected lag is easier to explain than the largest peak after thousands of trials. Set a threshold for the entire search, then test it on noise-only records. Compare the [NASA DSN and SpaceX Starlink receiver lab](gallery/space_links.qmd) with [GPS acquisition](gallery/gps_acquisition.qmd) to see how a second search dimension, Doppler frequency, changes the decision.
 
 ## [Nonlinear Filters](https://en.wikipedia.org/wiki/Median_filter): Median & Bilateral [`scipy.signal.medfilt`]
 
@@ -750,7 +819,7 @@ plt.show()
 
 ```python
 signal_ht = scipy.signal.hilbert(signal)
-signal_ht.real, sighal_ht.imag, np.abs(signal_ht)
+signal_ht.real, signal_ht.imag, np.abs(signal_ht)
 # The real, imaginary part and the envelope
 ```
 

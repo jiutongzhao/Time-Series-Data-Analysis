@@ -1,0 +1,102 @@
+---
+title: "Usage Examples"
+---
+
+## Which detector heard GW150914 first?
+
+The same chirp appears in two records, one from Hanford (H1) and one from Livingston (L1). Can we measure the delay without picking a peak by eye? We will use [Welch's method](chap3.qmd) to estimate each detector's noise, [filter](chap6.qmd) the strain and compare the [two channels](chap8.qmd) at different time shifts.
+
+[Download the notebook](chap9.ipynb){download="chap9.ipynb"} and the two strain files from the Gravitational Wave Open Science Center, [H1](Data/GW150914_H1_4096_32s.txt.gz) and [L1](Data/GW150914_L1_4096_32s.txt.gz). Keep the compressed files in `Data/` beside the notebook and create an empty `Figure/` directory for the plot. The repository already has this layout. The example uses NumPy, SciPy and Matplotlib.
+
+## Prepare the two records
+
+The file headers give a common start time of GPS 1126259446 and a sample rate of 4096 Hz. Each trace lasts 32 seconds. The [wavelet view](gallery/gravitational_waves.qmd) places the merger about 16.42 seconds into the record.
+
+1. Estimate a separate noise spectrum for each detector from the first 14 seconds, keeping the event out of the estimate.
+2. Divide the Fourier coefficients by a scale proportional to the square root of that spectrum. This *whitening* reduces the influence of frequencies where the detector is noisy.
+3. Retain 35–300 Hz with a forward and backward filter. Applying the same zero-phase filter to both channels avoids introducing a relative time shift.
+
+## Scan the delay
+
+Here we compare **two noisy measurements**. In [matched filtering](chap6.qmd#matched-filter) one input is a prescribed waveform. The [space communications experiment](gallery/space_links.qmd) uses that known waveform to estimate both delay and frequency offset.
+
+For this event the responses have approximately opposite signs. Invert L1 and compare the same 200 ms of L1 against a shifted H1 window. Define the score at lag $k$ as
+
+$$
+r(k)=\operatorname{corr}\big(H1[n+k],-L1[n]\big).
+$$
+
+A **positive** peak lag means the matching features occur later in H1. Search from $-40$ to $+40$ samples and repeat the identical search one second earlier as a control.
+
+<!-- fig-tabset:figure_gw_delay.png -->
+::: {.panel-tabset}
+
+### Figure
+
+<img src="Figure/figure_gw_delay.png" alt="Event and control correlations versus delay, followed by the aligned Hanford and inverted Livingston traces" width="100%"/>
+
+### Code
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy import signal
+
+fs = 4096
+h, l = [np.loadtxt(f'Data/GW150914_{site}_4096_32s.txt.gz')
+        for site in ('H1', 'L1')]
+t = np.arange(len(h)) / fs
+band = signal.butter(4, [35, 300], btype='bandpass', fs=fs, output='sos')
+
+def prepare(x):
+    # Estimate the background using only the first 14 seconds.
+    f, psd = signal.welch(x[:14 * fs], fs, nperseg=2 * fs)
+    bins = np.fft.rfftfreq(len(x), 1 / fs)
+    scale = np.sqrt(np.interp(bins, f, psd) * fs / 2)
+    white = np.fft.irfft(np.fft.rfft(x) / scale, n=len(x))
+    return signal.sosfiltfilt(band, white)
+
+h1, l1 = prepare(h), prepare(l)
+lags = np.arange(-40, 41)
+ms = 1000 * lags / fs
+
+def scan(start):
+    idx = np.flatnonzero((t >= start) & (t < start + 0.2))
+    return np.array([np.corrcoef(h1[idx + k], -l1[idx])[0, 1] for k in lags])
+
+event = scan(16.25)
+control = scan(15.25)
+best = event.argmax()
+k = lags[best]
+print(f'H1 delay = {ms[best]:.2f} ms ({k} samples), r = {event[best]:.2f}')
+print(f'Control peak = {control.max():.2f}')
+
+fig, (ax, wave) = plt.subplots(2, 1, figsize=(8, 5.6), layout='constrained')
+ax.plot(ms, control, color='#84909f', label='Earlier window')
+ax.plot(ms, event, color='#1f5fa6', lw=2, label='Event')
+ax.scatter(ms[best], event[best], color='#b64218', zorder=3)
+ax.annotate(f'{ms[best]:.2f} ms', (ms[best], event[best]),
+            xytext=(-10, -4), textcoords='offset points', ha='right')
+ax.set(xlabel='H1 delay (ms)', ylabel='Correlation', ylim=(-0.8, 0.9))
+ax.legend(loc='upper left', ncol=2, frameon=False)
+idx = np.flatnonzero((t >= 16.32) & (t < 16.45))
+wave.plot(t[idx], -l1[idx], color='#b64218', label='Inverted L1')
+wave.plot(t[idx], h1[idx + k], color='#1f5fa6', label='Aligned H1')
+wave.set(xlabel='Seconds from start of record', ylabel='Filtered strain (scaled)')
+wave.legend(loc='upper left', ncol=2, frameon=False)
+for panel in (ax, wave):
+    panel.grid(alpha=0.2)
+    panel.spines[['top', 'right']].set_visible(False)
+fig.savefig('Figure/figure_gw_delay.png', dpi=180)
+plt.show()
+```
+
+:::
+
+## Read the result
+
+The highest correlation in the event window is **0.72 at +30 samples**. Dividing 30 by 4096 gives **7.32 ms**, with Livingston leading Hanford. In the lower panel the successive oscillations line up after shifting Hanford by that amount. The earlier window reaches only **0.15** over the same lag range.
+
+One sample spans 0.244 ms. That sets the spacing of the search grid. The accuracy also depends on noise, the passband and the chosen interval. A single control window gives a useful comparison but cannot establish a false-alarm probability.
+
+**Try it.** Change the upper cutoff to 250 Hz and rerun the cell. Compare the winning lag and the peak height. Then slide the control window through several quiet intervals to see how often a conspicuous peak appears by chance.

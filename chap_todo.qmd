@@ -2,25 +2,30 @@
 title: "Changelog & Roadmap"
 ---
 
-## Done
+## Completed roadmap
+
+The [data sources and preparation notes](Data/SOURCES.md){download="SOURCES.md"} list the measured inputs and explain how to recreate the compact satellite files.
+
+- [x] Compare rectangular and Hann windows around [60 Hz interference in a recorded ECG](chap2.qmd#ecg-leakage) and measure the effect of a notch filter.
+- [x] Measure [additional ADC rounding error](chap5.qmd#adc-ecg) and test a Poisson model on [Chandra photon counts](chap5.qmd#xray-counts).
+- [x] Compare [wavelet denoising errors](chap7.qmd#ecg-dwt) against a recorded reference with controlled added noise.
+- [x] Estimate a wave normal using [PCA, a spectral matrix and SVD on MMS1 data](chap8.qmd#mms-chorus).
+- [x] Add [Chapter 10](chap10.qmd) on Fourier, Hankel, Radon and Abel transforms and spherical harmonics.
+- [x] Include all notebooks in [CI](https://github.com/jiutongzhao/Time-Series-Data-Analysis/blob/main/.github/workflows/quarto.yml) and use [256 measured velocities for 51 Peg](gallery/exoplanet.qmd). Every chapter runs offline. Historical cells requiring unavailable observations or services receive syntax checks only.
+
+## Recent additions
+
+- [Tune a simulated NASA DSN or SpaceX Starlink receiver](gallery/space_links.qmd) and compare [matched filtering in white and colored noise](chap6.qmd#matched-filter).
+
+- [Chapter 9](chap9.qmd) measures the GW150914 arrival delay from two detector records. Both files and the notebook are available on the chapter page.
+- [Chapter 4](chap4.qmd#gibbs-phenomenon) measures overshoot at a square-wave edge. [Chapter 5](chap5.qmd#mei-ar1) checks an AR(1) fit against 135 years of the Multivariate ENSO Index.
+- The [preface](chap0_preface.qmd#hear-the-frequency) now has an adjustable tone and waveform. The [gallery](gallery.qmd) lists all 30 examples, including windowing, sensor fusion and STFT versus CWT.
+- The gearbox, CMB and image compression figures are available in the gallery. The site build now checks local links and runs selected numerical examples.
+
+## Earlier work
 
 - [x] Add a practical example for cepstrum (gear-box fault detection) — `chap3.qmd`, `chap3.ipynb`. (2026-05-09)
 - [x] Add an example for the Wiener–Khinchin theorem (synthetic 1-D CMB-style power spectrum) — `chap3.qmd`, `chap3.ipynb`. (2026-05-09)
 - [x] Add a case for discrete wavelet image compression — `chap7.qmd`, `chap7.ipynb`. (2026-05-09)
 - [x] Reorganise the per-chapter notebooks: each `chap*.ipynb` is now a self-contained tutorial with prose lifted from `docs/chap*.md` interleaved with the figure-generating code. (2026-05-09)
 - [x] Migrate the published site from Docsify to Quarto (cleaner LaTeX rendering, native `.qmd` / `.ipynb` rendering, `lumen` theme). (2026-05-09)
-
-## Upcoming
-
-1. **Pair every core concept with a real-world example.** Several concepts are still taught with synthetic sine waves only; replace or supplement each with a worked example on real data, in the spirit of the Gallery. Priority gaps:
-   - **Ch.2** — windowing / spectral leakage on 50/60 Hz power-line interference in an ECG/EEG trace.
-   - **Ch.4** — Gibbs phenomenon on an actual discontinuity (square wave / seismic P-wave onset); the current example uses a smooth multi-tone signal and does not show the overshoot.
-   - **Ch.5** — AR(1) on a real climate/financial series; quantization & shot noise on real ADC / photon-counting data.
-   - **Ch.7** — STFT/CWT on seismic or speech data; DWT denoising on EEG/ECG instead of a synthetic sinusoid.
-   - **Ch.8** — an end-to-end PCA → spectral-matrix → SVD → wave-vector/polarization pipeline on real magnetometer data (Cluster / Arase).
-2. Cover the related Fourier / Hankel / Radon / Abel transforms and spherical harmonics in a dedicated chapter.
-3. End-to-end runnable test of every chapter notebook in CI.
-4. Flesh out chapter 9 — *Usage Examples* — with one or two end-to-end physics case studies.
-5. Generate the new figures locally (`figure_cepstrum_gearbox.png`, `figure_wk_cmb.png`, `figure_dwt_image_compression.png`) by re-executing the relevant notebooks, then commit the PNGs to `Figure/`.
-
-*Lastly updated on 9th May 2026.*
